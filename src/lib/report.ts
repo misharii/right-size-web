@@ -21,6 +21,10 @@ export interface ReportInput {
   issues: Issue[];
   plan?: { items: ReportPlanItem[]; model: string | null; usage: { input_tokens: number } | null; note: string | null };
   monthlyViews?: number;
+  /** Site address for links; defaults to the current page's origin. */
+  origin?: string;
+  /** Replaces the visit-footprint line, e.g. for reports produced in batch. */
+  footerNote?: string;
 }
 
 const RATINGS: Array<[string, number]> = [['A+', 0.04], ['A', 0.079], ['B', 0.145], ['C', 0.209], ['D', 0.278], ['E', 0.359], ['F', Infinity]];
@@ -68,6 +72,7 @@ export function reportHtml(input: ReportInput): string {
       : f.green === false ? 'Not verified as green.' : 'Could not be checked.';
   const views = monthlyViews && monthlyViews > 0 ? Math.round(monthlyViews) : 0;
   const m = meter();
+  const origin = input.origin ?? location.origin;
 
   const yearly = views
     ? `<h2>Yearly estimate</h2>
@@ -89,7 +94,7 @@ export function reportHtml(input: ReportInput): string {
         .join('')}</ol>
       <p class="r-muted">Savings of different fixes overlap and cannot be added together.</p>
       ${plan.model && plan.usage ? `<p class="r-muted">Fixes chosen by the decision model ${esc(plan.model)} from a reviewed library (${plan.usage.input_tokens.toLocaleString('en')} input tokens; no text generated).</p>` : ''}`
-    : `<h2>Fix plan</h2><p>For a ranked plan that also covers hosting and idle servers, use the adviser: <a href="${esc(location.origin)}/adviser?url=${encodeURIComponent(f.url)}">${esc(location.origin)}/adviser</a>.</p>`;
+    : `<h2>Fix plan</h2><p>For a ranked plan that also covers hosting and idle servers, use the adviser: <a href="${esc(origin)}/adviser?url=${encodeURIComponent(f.url)}">${esc(origin)}/adviser</a>.</p>`;
 
   return `
   <header class="r-head">
@@ -114,7 +119,7 @@ export function reportHtml(input: ReportInput): string {
     .join('')}</div>
 
   <h2>Issues found</h2>
-  ${issues.length ? `<ul>${issues.map((i) => `<li>${esc(fixTitle(i.fixId))} (${esc(i.fixId)})${i.savingsBytes > 10_240 ? `: about ${esc(kb(i.savingsBytes))} could be saved` : ''}</li>`).join('')}</ul>` : '<p>No major issues were found by the measurement.</p>'}
+  ${issues.length ? `<ul>${issues.map((i) => `<li>${esc(fixTitle(i.fixId))} (${esc(i.fixId)})${i.savingsBytes > 10_240 ? `: about ${esc(kb(i.savingsBytes))} could be saved${i.fixId === 'F07' ? ' for returning visitors' : ''}` : ''}</li>`).join('')}</ul>` : '<p>No major issues were found by the measurement.</p>'}
 
   <h2>If you fix the quick wins</h2>
   ${qw.saved > 0
@@ -145,9 +150,9 @@ export function reportHtml(input: ReportInput): string {
   <p class="r-small">Sources: ${SOURCES.map(([t, u]) => `${esc(t)} (${esc(u)})`).join('; ')}.</p>
 
   <footer class="r-foot r-small">
-    Measure again: ${esc(location.origin)}/calculator?url=${encodeURIComponent(f.url)}<br>
-    The visit that produced this report transferred ${esc(kb(m.bytes))} (about ${esc(grams((m.bytes * 0.3 * 494) / 1e9))} g CO<sub>2</sub>e)
-    and used ${m.tokens.toLocaleString('en')} decision-model tokens. Right-Size: ${esc(location.origin)}
+    Measure again: ${esc(origin)}/calculator?url=${encodeURIComponent(f.url)}<br>
+    ${input.footerNote ? esc(input.footerNote) : `The visit that produced this report transferred ${esc(kb(m.bytes))} (about ${esc(grams((m.bytes * 0.3 * 494) / 1e9))} g CO<sub>2</sub>e)
+    and used ${m.tokens.toLocaleString('en')} decision-model tokens.`} Right-Size: ${esc(origin)}
   </footer>`;
 }
 

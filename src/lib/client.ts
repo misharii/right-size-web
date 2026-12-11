@@ -54,5 +54,5 @@ export function factsHtml(f: Facts, issues: Issue[]): string {
     <h3>Where the bytes go</h3>
     <div class="bars">${types.map(([t, v]) => `<div><span>${esc(t)}</span><i style="width:${Math.max(1, (v / max) * 100).toFixed(1)}%"></i><span>${esc(kb(v))}</span></div>`).join('')}</div>
     <h3>Issues found</h3>
-    ${issues.length ? `<ul>${issues.map((i) => `<li>${esc(fixTitle(i.fixId))}${i.savingsBytes > 10_240 ? `, about ${esc(kb(i.savingsBytes))} could be saved` : ''}</li>`).join('')}</ul>` : '<p>No major issues found by the measurement.</p>'}`;
+    ${issues.length ? `<ul>${issues.map((i) => `<li>${esc(fixTitle(i.fixId))}${i.savingsBytes > 10_240 ? `, about ${esc(kb(i.savingsBytes))} could be saved${i.fixId === 'F07' ? ' for returning visitors' : ''}` : ''}</li>`).join('')}</ul>` : '<p>No major issues found by the measurement.</p>'}`;
 }
