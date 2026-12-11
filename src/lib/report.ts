@@ -57,6 +57,10 @@ function meter() {
   }
 }
 
+/** Links in a report point to the public site, even when it was made on a local copy. */
+const PUBLIC_ORIGIN = 'https://right-size.cloud.run';
+const siteOrigin = () => (/^(localhost|127\.|\[::1\])/.test(location.hostname) ? PUBLIC_ORIGIN : location.origin);
+
 const kg = (g: number) => (g >= 1e6 ? `${(g / 1e6).toFixed(2)} t` : `${(g / 1000).toFixed(1)} kg`);
 
 /** Screenshot beside the list of the largest images and videos, with links. */
@@ -96,7 +100,7 @@ export function reportHtml(input: ReportInput): string {
       : f.green === false ? 'Not verified as green.' : 'Could not be checked.';
   const views = monthlyViews && monthlyViews > 0 ? Math.round(monthlyViews) : 0;
   const m = meter();
-  const origin = input.origin ?? location.origin;
+  const origin = input.origin ?? siteOrigin();
 
   const yearly = views
     ? `<h2>Yearly estimate</h2>
@@ -186,7 +190,7 @@ export function siteReportHtml(input: SiteReportInput): string {
   const sum = summarise(input.pages);
   const first = sum.pages[0].facts;
   const host = new URL(first.finalUrl).hostname;
-  const origin = input.origin ?? location.origin;
+  const origin = input.origin ?? siteOrigin();
   const date = new Date(Math.max(...sum.pages.map((p) => Date.parse(p.facts.measuredAt))));
   const views = input.monthlyViews && input.monthlyViews > 0 ? Math.round(input.monthlyViews) : 0;
   const green = first.green === true ? `Reported as green${first.greenHostedBy ? ` (${esc(first.greenHostedBy)})` : ''}.` : first.green === false ? 'Not verified as green.' : 'Could not be checked.';

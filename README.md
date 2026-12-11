@@ -59,7 +59,33 @@ Re-measure with `node scripts/self-audit.mjs`.
 |---|---|---|
 | ![Universities page](docs/images/universities.png) | ![PDF report](docs/images/report.png) | ![Methodology page](docs/images/methodology.png) |
 
-## Pilot results: our universities
+## Results: our universities
+
+### Whole sites, 10 pages each
+
+On 11 December 2026 the calculator's whole-site mode measured 10 pages of each
+of the team's six universities (one PageSpeed Insights run per page, mobile,
+CO2.js SWDM v4, global grid). **33 of 60 pages are over EFWA's limits**
+(1 g for a home page, 0.35 g for other pages), 35 are rated F and none is
+rated A. The mean is 0.835 g per page view; images and video are
+71% of all bytes. A home page can misrepresent its site in either
+direction: King Saud's home page is its lightest page, while Sharjah's home page
+is under 1 g but 8 of its 10 pages are over their limit.
+
+| University | Site rating | Mean g / view | Over limit | Heaviest page | Mean after quick wins | Report |
+|---|:-:|--:|:-:|---|--:|:-:|
+| [American University of Sharjah](https://www.aus.edu) | F | 0.516 | 8 of 10 | [/prospective-students](https://www.aus.edu/prospective-students) (0.94 g) | 0.465 | [PDF](https://right-size.cloud.run/reports/american-university-of-sharjah.pdf) |
+| [Arizona State University](https://www.asu.edu) | F | 0.871 | 9 of 10 | [/about](https://www.asu.edu/about) (2.09 g) | 0.431 | [PDF](https://right-size.cloud.run/reports/arizona-state-university.pdf) |
+| [Baku State University](http://bsu.edu.az) | F | 1.649 | 3 of 10 | [/](http://bsu.edu.az/) (5.62 g) | 0.268 | [PDF](https://right-size.cloud.run/reports/baku-state-university.pdf) |
+| [Istanbul Technical University](https://www.itu.edu.tr) | F | 0.697 | 7 of 10 | [/](https://www.itu.edu.tr/) (1.90 g) | 0.279 | [PDF](https://right-size.cloud.run/reports/istanbul-technical-university.pdf) |
+| [King Saud University](https://ksu.edu.sa) | E | 0.332 | 1 of 10 | [/campus-location](https://ksu.edu.sa/campus-location) (0.63 g) | 0.324 | [PDF](https://right-size.cloud.run/reports/king-saud-university.pdf) |
+| [Stellenbosch University](https://www.su.ac.za) | F | 0.946 | 5 of 10 | [/en/faculties/agrisciences](https://www.su.ac.za/en/faculties/agrisciences) (2.18 g) | 0.237 | [PDF](https://right-size.cloud.run/reports/stellenbosch-university.pdf) |
+
+Each report ranks the pages and shows, for every page, a screenshot and links to
+its largest images and videos. Stellenbosch blocks automatic listing, so its
+pages were added by hand. Data: [`paper/data/site-audit-2026-12.json`](paper/data/site-audit-2026-12.json).
+
+### Home pages: the first pilot
 
 On 11 December 2026 we measured the home pages of the team's universities in
 six countries (PageSpeed Insights mobile, 3 runs each, CO2.js SWDM v4, global
@@ -70,12 +96,12 @@ under 1 g.
 
 | University | Country | Size | g CO₂e / view | Rating | After quick wins | g after | Report |
 |---|---|--:|--:|:-:|--:|--:|:-:|
-| [American University of Sharjah](https://www.aus.edu) | United Arab Emirates | 6.13 MB | 0.742 | F | 5.48 MB | 0.664 | [PDF](https://right-size.cloud.run/reports/american-university-of-sharjah.pdf) |
-| [Arizona State University](https://www.asu.edu) | United States | 8.30 MB | 1.004 | F | 5.66 MB | 0.685 | [PDF](https://right-size.cloud.run/reports/arizona-state-university.pdf) |
-| [Baku State University](http://bsu.edu.az) | Azerbaijan | 37.89 MB | 5.616 | F | 4.15 MB | 0.615 | [PDF](https://right-size.cloud.run/reports/baku-state-university.pdf) |
-| [Istanbul Technical University](https://www.itu.edu.tr) | Türkiye | 12.79 MB | 1.896 | F | 3.36 MB | 0.498 | [PDF](https://right-size.cloud.run/reports/istanbul-technical-university.pdf) |
-| [King Saud University](https://ksu.edu.sa) | Saudi Arabia | 1.07 MB | 0.159 | C | 1.06 MB | 0.158 | [PDF](https://right-size.cloud.run/reports/king-saud-university.pdf) |
-| [Stellenbosch University](https://www.su.ac.za) | South Africa | 16.90 MB | 2.045 | F | 2.35 MB | 0.285 | [PDF](https://right-size.cloud.run/reports/stellenbosch-university.pdf) |
+| [American University of Sharjah](https://www.aus.edu) | United Arab Emirates | 6.13 MB | 0.742 | F | 5.48 MB | 0.664 | [PDF](https://right-size.cloud.run/reports/home/american-university-of-sharjah.pdf) |
+| [Arizona State University](https://www.asu.edu) | United States | 8.30 MB | 1.004 | F | 5.66 MB | 0.685 | [PDF](https://right-size.cloud.run/reports/home/arizona-state-university.pdf) |
+| [Baku State University](http://bsu.edu.az) | Azerbaijan | 37.89 MB | 5.616 | F | 4.15 MB | 0.615 | [PDF](https://right-size.cloud.run/reports/home/baku-state-university.pdf) |
+| [Istanbul Technical University](https://www.itu.edu.tr) | Türkiye | 12.79 MB | 1.896 | F | 3.36 MB | 0.498 | [PDF](https://right-size.cloud.run/reports/home/istanbul-technical-university.pdf) |
+| [King Saud University](https://ksu.edu.sa) | Saudi Arabia | 1.07 MB | 0.159 | C | 1.06 MB | 0.158 | [PDF](https://right-size.cloud.run/reports/home/king-saud-university.pdf) |
+| [Stellenbosch University](https://www.su.ac.za) | South Africa | 16.90 MB | 2.045 | F | 2.35 MB | 0.285 | [PDF](https://right-size.cloud.run/reports/home/stellenbosch-university.pdf) |
 
 Interactive table: <https://right-size.cloud.run/universities>.
 Raw data: [`paper/data/pilot-2026-12.json`](paper/data/pilot-2026-12.json),

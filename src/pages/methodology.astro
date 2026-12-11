@@ -91,7 +91,11 @@ const kbFor = (g: number) => Math.round((g / 0.1482) * 1000);
     One page does not represent a site. In site mode the calculator reads the home page's links and the site's sitemap,
     keeps pages on the same site (no files, log-in or search pages), and picks up to 10: the home page first, then the
     shallowest pages, at most two per top-level section so that different page templates are covered. You can add pages by
-    hand, for example when a site blocks automatic listing. Each page is measured exactly as in a single measurement. Pages
+    hand, for example when a site blocks automatic listing. Each page is measured exactly as in a single measurement. A page that
+    turns out to be another page under a second address (the same final address after redirects, or a copy of the home page with
+    nearly the same requests and the same size within 0.1%) is skipped and replaced by the next candidate, so a home page reached as both / and
+    /home is not counted twice. Different pages that share a template are kept. The root and
+    language homes such as /en or /ar are held to the 1 g home-page limit. Pages
     are ranked from heaviest to lightest, and the site is rated by the mean emissions of the pages measured; EFWA's limits
     are checked page by page. The site report adds the ranking, the issues shared across pages, and for every page a
     screenshot taken during the measurement and links to its five largest images and videos.

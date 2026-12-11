@@ -1,56 +1,54 @@
 ---
 import Base from '../layouts/Base.astro';
 import data from '../data/universities.json';
+import site from '../data/universities-site.json';
 
 const unis = data.universities;
+const sites = site.universities;
 const mb = (b: number) => (b / 1e6).toFixed(2);
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-const date = new Date(data.measuredAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const totalBefore = unis.reduce((s, u) => s + u.transferBytes, 0);
 const totalAfter = unis.reduce((s, u) => s + u.afterBytes, 0);
-const sorted = [...unis.map((u) => u.transferBytes)].sort((a, b) => a - b);
-const median = (sorted[2] + sorted[3]) / 2;
+const t = site.totals;
+const underAll = sites.filter((u) => u.overLimit === 0).length;
 ---
-<Base title="Our universities" description="Pilot audit of the home pages of the project team's universities: size, emissions, rating and a downloadable report for each.">
+<Base title="Our universities" description="Whole-site audit of the project team's universities: 10 pages each, ranked, with a downloadable report per university.">
   <h1>Our universities</h1>
   <p class="lead">
-    We measured the home pages of the team's universities in six countries on {date}, using the same method as the
-    calculator. Five of the six are rated F.
+    We measured 10 pages of each of the team's six universities on {day(site.measuredAt)}, with the calculator's
+    whole-site mode. {t.overLimit} of the {t.pages} pages are over EFWA's limits{underAll === 0 ? ', and no university has every page under them' : ''}.
   </p>
 
   <div class="cards">
-    <div class="card"><div class="stat">{(median / 1e6).toFixed(1)}&nbsp;MB</div><p>median home page, about four times the median web page.</p></div>
-    <div class="card"><div class="stat">88%</div><p>of all bytes are images and video, which content editors can fix without a developer.</p></div>
-    <div class="card"><div class="stat">−{Math.round(100 * (1 - totalAfter / totalBefore))}%</div><p>combined weight after two quick wins; every home page would then be under EFWA's 1&nbsp;g limit.</p></div>
+    <div class="card"><div class="stat">{t.overLimit}&nbsp;of&nbsp;{t.pages}</div><p>pages over EFWA's limits (1&nbsp;g for a home page, 0.35&nbsp;g for other pages).</p></div>
+    <div class="card"><div class="stat">{t.meanGrams.toFixed(3)}&nbsp;g</div><p>CO<sub>2</sub>e per page view on average, about {Math.round(t.meanGrams / 0.35 * 10) / 10} times EFWA's page limit.</p></div>
+    <div class="card"><div class="stat">{pct(t.mediaShare)}</div><p>of all bytes are images and video, which content editors can fix without a developer.</p></div>
   </div>
 
-  <h2>Results</h2>
-  <div style="overflow-x:auto">
+  <h2>Whole site, 10 pages each</h2>
+  <div class="scroll">
     <table>
       <thead>
         <tr>
           <th>University</th>
-          <th class="num">Size</th>
-          <th class="num">Images</th>
-          <th class="num">Video</th>
-          <th class="num">g CO<sub>2</sub>e / view</th>
-          <th>Rating</th>
-          <th>Under 1&nbsp;g</th>
+          <th>Site rating</th>
+          <th class="num">Mean g / view</th>
+          <th class="num">Over limit</th>
+          <th>Heaviest page</th>
           <th class="num">After quick wins</th>
           <th>Report</th>
         </tr>
       </thead>
       <tbody>
-        {unis.map((u) => (
+        {sites.map((u) => (
           <tr>
             <td><a href={u.site} rel="noopener">{u.name}</a><br /><span class="small">{u.country}</span></td>
-            <td class="num">{mb(u.transferBytes)}&nbsp;MB</td>
-            <td class="num">{pct(u.imagesShare)}</td>
-            <td class="num">{pct(u.videoShare)}</td>
-            <td class="num">{u.grams.toFixed(3)}</td>
-            <td><span class="grade" style="font-size:1rem;min-width:2rem">{u.rating}</span></td>
-            <td>{u.underHomeLimit ? <span class="ok">Yes</span> : <span class="bad">No</span>}</td>
-            <td class="num">{mb(u.afterBytes)}&nbsp;MB<br /><span class="small">{u.afterGrams.toFixed(3)} g</span></td>
+            <td><span class="grade" style="font-size:1rem;min-width:2rem">{u.siteRating}</span></td>
+            <td class="num">{u.meanGrams.toFixed(3)}</td>
+            <td class="num">{u.overLimit} of {u.pagesMeasured}</td>
+            <td><a href={u.heaviest.url} rel="noopener nofollow">{u.heaviest.path}</a><br /><span class="small">{mb(u.heaviest.transferBytes)}&nbsp;MB, {u.heaviest.grams.toFixed(3)}&nbsp;g</span></td>
+            <td class="num">{u.meanAfterGrams.toFixed(3)}&nbsp;g<br /><span class="small">rating {u.afterRating}</span></td>
             <td>
               <a href={`/reports/${u.slug}.pdf`} target="_blank" rel="noopener">View</a> ·
               <a href={`/reports/${u.slug}.pdf`} download>Download</a>
@@ -61,11 +59,83 @@ const median = (sorted[2] + sorted[3]) / 2;
     </table>
   </div>
   <p class="small">
-    Home pages only; Lighthouse 13.7 through PageSpeed Insights (mobile, empty cache), Sustainable Web Design Model v4
-    via CO2.js at the global grid average. "After quick wins" applies Lighthouse's estimated image savings (F01) and
-    makes video click-to-play (F02); these are estimates, not re-tests. Arizona State, Stellenbosch and Sharjah are
-    reported as green hosting through Cloudflare, which says nothing about their origin servers. Pages change: measure
-    any of them again with the <a href="/calculator">calculator</a>.
+    Pages chosen by the calculator from each home page's links and sitemap, at most two per section, with duplicates
+    replaced; Stellenbosch blocks automatic listing, so its pages were added by hand from public search results. One
+    PageSpeed Insights run per page (mobile, first visit), Sustainable Web Design Model v4 via CO2.js. The site rating uses
+    the mean of the pages; "after quick wins" applies Lighthouse's image savings (F01) and click-to-play video (F02),
+    estimated, not re-tested. Each report ranks the pages and shows a screenshot and the largest images and videos of each.
+  </p>
+
+  <details>
+    <summary><strong>Every page measured</strong></summary>
+    {sites.map((u) => (
+      <>
+        <h3>{u.name}</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="num">#</th><th>Page</th><th class="num">Size</th><th class="num">g / view</th><th>Rating</th><th>Limit</th></tr></thead>
+            <tbody>
+              {u.pages.map((p, i) => (
+                <tr>
+                  <td class="num">{i + 1}</td>
+                  <td><a href={p.url} rel="noopener nofollow">{p.path}</a>{p.isHome && <span class="small"> (home)</span>}</td>
+                  <td class="num">{mb(p.transferBytes)}&nbsp;MB</td>
+                  <td class="num">{p.grams.toFixed(3)}</td>
+                  <td>{p.rating}</td>
+                  <td>{p.underLimit ? <span class="ok">Under</span> : <span class="bad">Over</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))}
+  </details>
+
+  <h2>Home pages: the pilot</h2>
+  <p>
+    The first pilot measured only the home pages, three runs each, on {day(data.measuredAt)}. These are the figures in the
+    research paper's main results. Five of the six are rated F; two quick wins would cut their combined weight by
+    {Math.round(100 * (1 - totalAfter / totalBefore))}% and bring every home page under EFWA's 1&nbsp;g limit.
+  </p>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>University</th>
+          <th class="num">Size</th>
+          <th class="num">Images</th>
+          <th class="num">Video</th>
+          <th class="num">g / view</th>
+          <th>Rating</th>
+          <th>Under 1&nbsp;g</th>
+          <th class="num">After quick wins</th>
+          <th>Report</th>
+        </tr>
+      </thead>
+      <tbody>
+        {unis.map((u) => (
+          <tr>
+            <td><a href={u.site} rel="noopener">{u.name}</a></td>
+            <td class="num">{mb(u.transferBytes)}&nbsp;MB</td>
+            <td class="num">{pct(u.imagesShare)}</td>
+            <td class="num">{pct(u.videoShare)}</td>
+            <td class="num">{u.grams.toFixed(3)}</td>
+            <td>{u.rating}</td>
+            <td>{u.underHomeLimit ? <span class="ok">Yes</span> : <span class="bad">No</span>}</td>
+            <td class="num">{mb(u.afterBytes)}&nbsp;MB<br /><span class="small">{u.afterGrams.toFixed(3)} g</span></td>
+            <td>
+              <a href={`/reports/home/${u.slug}.pdf`} target="_blank" rel="noopener">View</a> ·
+              <a href={`/reports/home/${u.slug}.pdf`} download>Download</a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="small">
+    Arizona State, Stellenbosch and Sharjah are reported as green hosting through Cloudflare, which says nothing about their
+    origin servers. Pages change: measure any of them again with the <a href="/calculator">calculator</a>.
   </p>
 
   <h2>Read more</h2>

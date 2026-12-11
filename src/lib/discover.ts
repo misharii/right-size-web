@@ -10,6 +10,8 @@ export const MAX_PAGES = 10;
 export interface Discovery {
   home: string;
   pages: string[];
+  /** Further candidates, measured in place of pages that turn out to be duplicates. */
+  spare: string[];
   /** Same-site pages found before the cap was applied. */
   found: number;
   sources: string[];
@@ -185,5 +187,6 @@ export async function discoverPages(input: string, max = MAX_PAGES): Promise<Dis
   const entered = pageUrl(start.href, homeUrl);
   const all = [...(entered && entered !== home ? [entered] : []), ...fromLinks, ...fromSitemap];
   const found = new Set(all.map(pathKey).concat(pathKey(home))).size;
-  return { home, pages: selectPages(home, all, max), found, sources, blocked: !homeDoc && !fromSitemap.length };
+  const picked = selectPages(home, all, max + 5);
+  return { home, pages: picked.slice(0, max), spare: picked.slice(max), found, sources, blocked: !homeDoc && !fromSitemap.length };
 }

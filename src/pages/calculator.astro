@@ -44,7 +44,7 @@ import Base from '../layouts/Base.astro';
   </p>
 
   <script>
-    import { esc, factsHtml, pathOf, post, siteHtml, summarise, type Facts, type Issue, type PageResult } from '../lib/client';
+    import { duplicateOf, esc, factsHtml, pathOf, post, siteHtml, summarise, type Facts, type Issue, type PageResult } from '../lib/client';
     import { printReport, printSiteReport } from '../lib/report';
 
     const form = document.getElementById('audit') as HTMLFormElement;
@@ -72,11 +72,13 @@ import Base from '../layouts/Base.astro';
     /** Site mode: list pages, then measure three at a time, showing progress. */
     async function measureSite(url: string) {
       status.textContent = 'Finding the main pages of the site…';
-      const d = await post<{ home: string; pages: string[]; found: number; sources: string[]; blocked: boolean }>('/api/pages', { url });
+      const d = await post<{ home: string; pages: string[]; spare: string[]; found: number; sources: string[]; blocked: boolean }>('/api/pages', { url });
       const home = new URL(d.home);
       const added = extra.value.split(/\s+/).filter(Boolean).map((u) => { try { return new URL(u, home).href; } catch { return ''; } })
         .filter((u) => u && new URL(u).hostname.replace(/^www\./, '') === home.hostname.replace(/^www\./, ''));
-      const pages = [...new Set([d.home, ...added, ...d.pages])].slice(0, 10);
+      const all = [...new Set([d.home, ...added, ...d.pages, ...(d.spare ?? [])])];
+      const pages = all.slice(0, 10);
+      const spare = all.slice(10);
       const state = pages.map((p) => ({ url: p, text: 'waiting' }));
       const draw = () => {
         progress.innerHTML = `<p class="note">${d.blocked ? 'This site refused automatic listing, so only the pages you can see below are measured. Add more under “Add pages yourself”. ' : `Found ${d.found} pages${d.sources.length ? ` (${esc(d.sources.join(' and '))})` : ''}; measuring ${pages.length}. `}This takes 1–3 minutes.</p>
@@ -86,6 +88,11 @@ import Base from '../layouts/Base.astro';
       status.hidden = true;
       draw();
       const results: PageResult[] = [];
+      const indexOf = new Map<PageResult, number>();
+      const takeSpare = () => {
+        const s = spare.shift();
+        if (s) { pages.push(s); state.push({ url: s, text: 'waiting' }); }
+      };
       let next = 0;
       const worker = async () => {
         while (next < pages.length) {
@@ -95,7 +102,22 @@ import Base from '../layouts/Base.astro';
           for (let attempt = 0; ; attempt++) {
             try {
               const r = await post<PageResult>('/api/audit', { url: pages[i] });
+              const dup = duplicateOf(r, results);
+              // Same page under two addresses: keep the one listed first (the home page
+              // before /home), skip the other and measure a spare page instead.
+              if (dup && indexOf.get(dup)! < i) {
+                state[i].text = `same page as ${pathOf(dup.facts.finalUrl)}, skipped`;
+                takeSpare();
+                break;
+              }
+              if (dup) {
+                const j = indexOf.get(dup)!;
+                results.splice(results.indexOf(dup), 1);
+                state[j].text = `same page as ${pathOf(r.facts.finalUrl)}, skipped`;
+                takeSpare();
+              }
               results.push(r);
+              indexOf.set(r, i);
               state[i].text = `${r.facts.rating}, ${r.facts.grams.toFixed(3)} g`;
               break;
             } catch (err) {
@@ -142,6 +164,8 @@ import Base from '../layouts/Base.astro';
           const summary = summarise(pages);
           result.innerHTML = siteHtml(summary);
           lastSite = summary.pages;
+          // Exposed so batch scripts (e.g. the university site audit) can save the results.
+          (window as any).rsSite = summary.pages;
           const home = pages.find((p) => p.facts.isHome) ?? summary.pages[0];
           link.href = `/adviser?url=${encodeURIComponent(home.facts.url)}`;
           progress.hidden = true;

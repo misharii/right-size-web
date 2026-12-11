@@ -84,6 +84,26 @@ export function factsHtml(f: Facts, issues: Issue[]): string {
 
 export interface PageResult { facts: Facts; issues: Issue[] }
 
+/**
+ * The same page under two addresses: the same final address after redirects,
+ * or a copy of the home page (such as /home or /index) with nearly the same number
+ * of requests (within 3 or 5%) and the same size within 0.1%. Other pages that merely share a
+ * template are kept, even when their sizes are close.
+ */
+export function duplicateOf(r: PageResult, others: PageResult[]): PageResult | undefined {
+  const a = r.facts;
+  const root = (f: Facts) => new URL(f.finalUrl).pathname.replace(/\/+$/, '') === '';
+  return others.find((o) => {
+    const b = o.facts;
+    if (o === r) return false;
+    if (a.finalUrl === b.finalUrl) return true;
+    if (!root(a) && !root(b)) return false;
+    // Request counts vary a little between loads (trackers, ads), so allow a few.
+    const reqs = Math.max(3, 0.05 * Math.max(a.requests, b.requests));
+    return Math.abs(a.requests - b.requests) <= reqs && Math.abs(a.transferBytes - b.transferBytes) <= 0.001 * Math.max(a.transferBytes, b.transferBytes);
+  });
+}
+
 export interface SiteSummary {
   pages: PageResult[];      // heaviest first
   meanGrams: number;

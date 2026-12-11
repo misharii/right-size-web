@@ -178,7 +178,8 @@ export async function auditPage(input: string, apiKey?: string): Promise<AuditRe
   const shot = audits['final-screenshot']?.details?.data;
   const screenshot = typeof shot === 'string' && /^data:image\/(jpeg|webp|png);base64,/.test(shot) && shot.length < 400_000 ? shot : null;
   const finalUrl = new URL(lh.finalDisplayedUrl ?? lh.finalUrl ?? url.href);
-  const isHome = finalUrl.pathname.replace(/\/(en|ar|index\.\w+)?\/?$/i, '') === '';
+  // The root, a language home such as /en, /ar or /pt-br, or index.html.
+  const isHome = finalUrl.pathname.replace(/\/([a-z]{2}(-[a-z]{2})?|index\.\w+)?\/?$/i, '') === '';
   const grams = gramsForBytes(transferBytes, gc.green === true);
   const efwaLimit = isHome ? EFWA_HOME_LIMIT : EFWA_PAGE_LIMIT;
 

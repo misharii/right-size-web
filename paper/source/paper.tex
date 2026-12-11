@@ -42,6 +42,8 @@
             pdftitle={Right-Sizing the Web},
             pdfauthor={Mishari Albuhairi and Anas Alhamdan}]{hyperref}
 \usepackage[nameinlink]{cleveref}
+% Let long URLs and paths break after hyphens too.
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-}
 
 % ----------------------------- brand colours -------------------------------
 \definecolor{f17navy}{HTML}{19486A}
@@ -130,7 +132,9 @@ tokens. A pilot audit of six university home pages in six countries found
 five rated F and a median weight of 10.5~MB, four times the median web page.
 Images and video made up 88\% of the bytes, and two fixes that need no
 developer would cut the combined weight by an estimated 73\% and bring every
-home page under EFWA's 1\,g limit.
+home page under EFWA's 1\,g limit. Measuring 10 pages per university found
+33 of 60 pages over EFWA's limits and showed that a home page can misrepresent
+its site in either direction.
 
 \smallskip
 \noindent\textbf{\color{f17navy}Keywords:} sustainable web design; digital
@@ -527,7 +531,9 @@ The universities are King Saud University (Saudi Arabia), Baku State
 University (Azerbaijan), Arizona State University (United States), Istanbul
 Technical University (T\"urkiye), Stellenbosch University (South Africa) and
 the American University of Sharjah (United Arab Emirates): the universities of
-all the team's students and mentors. Because the sites belong to
+all the team's students and mentors. A second audit the same day measured 10
+pages of each site with the website's site mode, to test whether home pages
+represent their sites (\cref{app:data}). Because the sites belong to
 the institutions, fixes could not be applied and re-tested by the team;
 savings are estimated from Lighthouse's own per-audit estimates
 (\cref{app:method}).
@@ -637,6 +643,53 @@ a gigabyte (\cref{sec:lit-inclusion}). Baku State's site also responded only
 over unencrypted HTTP, which is outside the scope of this paper but worth
 reporting to the institution.
 
+\begin{table}[tb]
+  \centering\footnotesize
+  \caption{Whole-site audit, 10 pages per university, 11 December 2026
+  (calculator site mode; one PageSpeed Insights run per page, mobile, empty
+  cache; SWDM~v4 via CO2.js). Over limit: pages above EFWA's limit for their
+  type (1\,g home pages, 0.35\,g others). Site rating from the mean. After fixes: mean
+  with the two quick wins (F01, F02), estimated. Per-page results in
+  \cref{tab:sitepages}.}
+  \label{tab:siteaudit}
+  \begin{tabularx}{\linewidth}{@{}lccccXc@{}}
+    \toprule
+    \textbf{University} & \textbf{Over limit} & \textbf{Mean g} & \textbf{Rating} & \textbf{Home g} & \textbf{Heaviest page (g)} & \textbf{After fixes} \\
+    \midrule
+    King Saud              & 1 of 10 & 0.332 & E & 0.159 & \nolinkurl{/campus-location} (0.63) & 0.324 (E) \\
+    Baku State             & 3 of 10 & 1.649 & F & 5.616 & \nolinkurl{/} (5.62) & 0.268 (D) \\
+    Arizona State          & 9 of 10 & 0.871 & F & 0.966 & \nolinkurl{/about} (2.09) & 0.431 (F) \\
+    Istanbul Technical     & 7 of 10 & 0.697 & F & 1.896 & \nolinkurl{/} (1.90) & 0.279 (E) \\
+    Stellenbosch           & 5 of 10 & 0.946 & F & 2.045 & \nolinkurl{/en/faculties/agrisciences} (2.18) & 0.237 (D) \\
+    American U.\ Sharjah   & 8 of 10 & 0.516 & F & 0.742 & \nolinkurl{/prospective-students} (0.94) & 0.465 (F) \\
+    \midrule
+    All 60 pages          & 33 of 60 & 0.835 & F & & & 0.334 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{The home page is not the site.} To test whether home pages represent
+their sites, the website's site mode measured 10 pages of each university on
+the same day (\cref{tab:siteaudit}). 33 of the 60 pages are over EFWA's
+limit for their type, 35 are rated F, and none is rated A or A+; the mean is
+0.835\,g per page view and the median page weighs 3.7~MB.
+Images and video are 71\% of all bytes. A home page can misrepresent its site in
+either direction. King Saud University's home page is its lightest page
+(0.159\,g, rating C), but 7 of its other pages are rated E at
+0.33--0.34\,g, just under the 0.35\,g limit, and the site is rated E;
+the American University of Sharjah's home page is under its 1\,g limit, yet
+8 of its 10 pages are over theirs; and at Stellenbosch 2 faculty pages
+are heavier than the home page, up to 2.18\,g. At Baku State the opposite
+holds: the home pages in three languages carry the weight, and its content
+pages stay at or under 0.32\,g. Shared templates explain much of the
+rest: unused scripts (F04) were flagged on 60 of the 60 pages, text compression
+(F08) on 59, caching (F07) on 58, images (F01) on 54 and web fonts (F05) on
+50, so one change to a template or media library improves every page that uses
+it. Applying the two quick wins to every page would lower the mean from
+0.835 to 0.334\,g and the pages over their limit from 33 to 17. The
+reports, with a screenshot and the largest images and videos of every page,
+are published on the project website \cite{rightsizeresults}.
+
 \subsection{The footprint is real, but its size is contested}
 Across peer-reviewed sources ICT accounts for roughly 1.4--3.9\% of global
 greenhouse gases (\cref{sec:lit-footprint}). This is large enough to matter
@@ -744,8 +797,9 @@ without retraining.
 \subsection{Limitations}
 Per-page models exclude server-side processing and idle capacity, and their
 segment intensities are global averages \cite{debugbear2023}. The pilot covers
-the home pages only of a small, non-random sample of six universities, measured
-on one day; the three runs per page returned identical results, which suggests
+a small, non-random sample of six universities, measured on one day: the home
+pages three times each, and 10 pages per site once each, chosen by a rule
+rather than by traffic, which the team could not see; the three runs per home page returned identical results, which suggests
 that the PageSpeed service reused its own result, so each page was in effect
 measured once. Savings are Lighthouse's estimates, not re-tests, and the green
 hosting check sees content-delivery networks rather than origin servers. Jev's energy use and
@@ -879,7 +933,9 @@ footprint small and visible. Universities, as public institutions with large
 websites and a teaching mission, are well placed to lead, starting with the
 pilot audit reported here: five of six university home pages were rated F,
 and two content fixes that need no developer would cut their combined weight by
-an estimated 73\% and bring all six under EFWA's home-page limit.
+an estimated 73\% and bring all six under EFWA's home-page limit. Across 10
+pages per site, 33 of 60 pages were over EFWA's limits, so audits and
+accreditation should sample whole sites, not only home pages.
 
 \section*{Author contributions}
 Contributions are stated with the CRediT taxonomy (Contributor Roles Taxonomy, ANSI/NISO Z39.104-2022).
@@ -1303,7 +1359,7 @@ web pages and would need labelled data; a candidate for future work. (c) Rules
 only: cheapest, but cannot interpret free-text answers.
 
 % ---------------------------------------------------------------------------
-\section{Pilot audit data}
+\section{Audit data}
 \label{app:data}
 
 Home pages measured on 11 December 2026 (median of three PageSpeed Insights
@@ -1356,5 +1412,103 @@ downloaded at \url{https://right-size.cloud.run/universities}
   Green hosting: Arizona State, Stellenbosch and Sharjah were reported green
   via Cloudflare; the others could not be verified.}
 \end{table}
+
+Whole sites were measured on the same day with the website's site mode
+(\cref{sec:find-audit}): the calculator read each home page's links and the
+site's sitemap, kept same-site pages (no files, log-in or search pages) and
+chose up to 10, the home page first and then the shallowest pages, at most two
+per top-level section. A page that proved to be another address for the home
+page or for a page already measured was skipped and replaced: \nolinkurl{/az} at Baku
+State, \nolinkurl{/ana-sayfa} at Istanbul Technical and \nolinkurl{/ar} at King Saud.
+Stellenbosch University refuses automated requests, so its nine further pages
+were chosen by hand from public search results for its research, faculty and
+admissions pages. Each page was measured once. Language home pages such as
+\nolinkurl{/en} are held to the 1\,g home-page limit. Raw results are in
+\texttt{research/data/site-audit-2026-12.json}; the ranked report for each
+university, with a screenshot and the five largest images and videos of every
+page, is at \url{https://right-size.cloud.run/universities} \cite{rightsizeresults}.
+
+{\small
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{6.4cm}rrcc@{}}
+  \caption{Whole-site audit: every page measured, heaviest first per
+  university. Limit: \emph{over} when above EFWA's limit for the page type.}
+  \label{tab:sitepages}\\
+  \toprule
+  \textbf{University} & \textbf{Page} & \textbf{MB} & \textbf{g/view} & \textbf{Rating} & \textbf{Limit} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{University} & \textbf{Page} & \textbf{MB} & \textbf{g/view} & \textbf{Rating} & \textbf{Limit} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  King Saud & \nolinkurl{/campus-location} & 4.26 & 0.632 & F & \textbf{over} \\
+   & \nolinkurl{/ranking} & 2.31 & 0.343 & E & under \\
+   & \nolinkurl{/reporting} & 2.30 & 0.341 & E & under \\
+   & \nolinkurl{/complaints} & 2.29 & 0.339 & E & under \\
+   & \nolinkurl{/achievements-2025} & 2.28 & 0.339 & E & under \\
+   & \nolinkurl{/staff-e-services} & 2.28 & 0.337 & E & under \\
+   & \nolinkurl{/strategy-and-values} & 2.27 & 0.337 & E & under \\
+   & \nolinkurl{/scientific-research-achievements-2025} & 2.26 & 0.334 & E & under \\
+   & \nolinkurl{/contact-us} & 1.10 & 0.162 & C & under \\
+   & \nolinkurl{/} (home) & 1.07 & 0.159 & C & under \\
+  \midrule
+  Baku State & \nolinkurl{/} (home) & 37.89 & 5.616 & F & \textbf{over} \\
+   & \nolinkurl{/ru} (home) & 32.78 & 4.857 & F & \textbf{over} \\
+   & \nolinkurl{/en} (home) & 29.98 & 4.444 & F & \textbf{over} \\
+   & \nolinkurl{/az/content/tarxmz} & 2.13 & 0.315 & E & under \\
+   & \nolinkurl{/az/content/sertifikat} & 1.98 & 0.293 & E & under \\
+   & \nolinkurl{/az/content/vtndalarin_qbulu_qrafk} & 1.30 & 0.193 & C & under \\
+   & \nolinkurl{/az/content/tkilatlar} & 1.30 & 0.193 & C & under \\
+   & \nolinkurl{/az/newsarchive} & 1.30 & 0.193 & C & under \\
+   & \nolinkurl{/az/content/laq_vasitlri} & 1.29 & 0.192 & C & under \\
+   & \nolinkurl{/az/content/bdunun_nkiaf_proqram} & 1.29 & 0.192 & C & under \\
+  \midrule
+  Arizona State & \nolinkurl{/about} & 17.26 & 2.089 & F & \textbf{over} \\
+   & \nolinkurl{/athletics} & 9.03 & 1.093 & F & \textbf{over} \\
+   & \nolinkurl{/research} & 8.74 & 1.058 & F & \textbf{over} \\
+   & \nolinkurl{/} (home) & 7.98 & 0.966 & F & under \\
+   & \nolinkurl{/news-events} & 6.78 & 0.821 & F & \textbf{over} \\
+   & \nolinkurl{/giving} & 5.25 & 0.635 & F & \textbf{over} \\
+   & \nolinkurl{/president} & 5.02 & 0.607 & F & \textbf{over} \\
+   & \nolinkurl{/academics} & 4.08 & 0.494 & F & \textbf{over} \\
+   & \nolinkurl{/admission} & 4.02 & 0.486 & F & \textbf{over} \\
+   & \nolinkurl{/alumni} & 3.85 & 0.466 & F & \textbf{over} \\
+  \midrule
+  Istanbul Technical & \nolinkurl{/} (home) & 12.79 & 1.896 & F & \textbf{over} \\
+   & \nolinkurl{/en} (home) & 7.56 & 1.120 & F & \textbf{over} \\
+   & \nolinkurl{/fakulte-listesi} & 6.23 & 0.923 & F & \textbf{over} \\
+   & \nolinkurl{/hakkimizda} & 5.08 & 0.752 & F & \textbf{over} \\
+   & \nolinkurl{/kampuste-yasam} & 4.79 & 0.710 & F & \textbf{over} \\
+   & \nolinkurl{/egitim} & 4.06 & 0.602 & F & \textbf{over} \\
+   & \nolinkurl{/enstitu-listesi} & 3.15 & 0.468 & F & \textbf{over} \\
+   & \nolinkurl{/iletisim} & 1.70 & 0.252 & D & under \\
+   & \nolinkurl{/tum-bolumler} & 0.84 & 0.124 & B & under \\
+   & \nolinkurl{/duyurular} & 0.83 & 0.123 & B & under \\
+  \midrule
+  Stellenbosch & \nolinkurl{/en/faculties/agrisciences} & 17.98 & 2.176 & F & \textbf{over} \\
+   & \nolinkurl{/en/faculties/economy} & 17.52 & 2.121 & F & \textbf{over} \\
+   & \nolinkurl{/en} (home) & 16.90 & 2.045 & F & \textbf{over} \\
+   & \nolinkurl{/en/faculties/medicine} & 11.48 & 1.390 & F & \textbf{over} \\
+   & \nolinkurl{/en/research-innovation} & 7.06 & 0.854 & F & \textbf{over} \\
+   & \nolinkurl{/en/faculties/science} & 2.26 & 0.273 & D & under \\
+   & \nolinkurl{/en/students/undergraduate-bursaries-loans/bu...} & 1.40 & 0.169 & C & under \\
+   & \nolinkurl{/en/apply/undergrad/apply-0/how-apply} & 1.36 & 0.165 & C & under \\
+   & \nolinkurl{/en/students/final-admission} & 1.31 & 0.158 & C & under \\
+   & \nolinkurl{/en/apply/undergrad/apply-0/closing-dates} & 0.87 & 0.105 & B & under \\
+  \midrule
+  American U.\ Sharjah & \nolinkurl{/prospective-students} & 7.78 & 0.942 & F & \textbf{over} \\
+   & \nolinkurl{/} (home) & 6.13 & 0.742 & F & under \\
+   & \nolinkurl{/resources} & 5.25 & 0.635 & F & \textbf{over} \\
+   & \nolinkurl{/life-at-aus/empowering-every-student-accessi...} & 4.97 & 0.601 & F & \textbf{over} \\
+   & \nolinkurl{/alumni} & 4.39 & 0.531 & F & \textbf{over} \\
+   & \nolinkurl{/current-students} & 3.56 & 0.431 & F & \textbf{over} \\
+   & \nolinkurl{/faculty-and-staff} & 3.37 & 0.408 & F & \textbf{over} \\
+   & \nolinkurl{/leadership} & 3.14 & 0.380 & F & \textbf{over} \\
+   & \nolinkurl{/colleges-and-schools} & 3.07 & 0.372 & F & \textbf{over} \\
+   & \nolinkurl{/tour} & 1.02 & 0.123 & B & under \\
+\end{longtable}
+}
 
 \end{document}
