@@ -1,0 +1,249 @@
+{
+  "measuredAt": "2026-12-11T16:02:38.674Z",
+  "method": "PSI mobile, 3 runs, median transfer; CO2.js SWDM v4 global grid",
+  "results": [
+    {
+      "name": "King Saud University",
+      "country": "Saudi Arabia",
+      "url": "https://ksu.edu.sa",
+      "finalUrl": "https://ksu.edu.sa/",
+      "lighthouse": "13.7.0",
+      "transfer": 1070262,
+      "requests": 52,
+      "byType": {
+        "Document": 35670,
+        "Image": 119106,
+        "Stylesheet": 35279,
+        "Script": 550920,
+        "Font": 301905,
+        "Preflight": 613,
+        "Fetch": 26540,
+        "Other": 229
+      },
+      "savings": {
+        "F01": 6652,
+        "F04": 179954,
+        "F07": 0,
+        "F08": 55060
+      },
+      "performance": 0.64,
+      "lcp": 8500.73395153471,
+      "host": "ksu.edu.sa",
+      "green": false,
+      "hostedBy": null,
+      "runsTransfer": [
+        1070262,
+        1070262,
+        1070262
+      ],
+      "grams": 0.15861282840000002,
+      "gramsGlobal": 0.15861282840000002,
+      "rating": "C",
+      "underHomeLimit": true,
+      "underPageLimit": true
+    },
+    {
+      "name": "Baku State University",
+      "country": "Azerbaijan",
+      "url": "http://bsu.edu.az",
+      "finalUrl": "http://bsu.edu.az/",
+      "lighthouse": "13.7.0",
+      "transfer": 37894023,
+      "requests": 75,
+      "byType": {
+        "Document": 11564,
+        "Stylesheet": 143383,
+        "Script": 407193,
+        "Image": 36760444,
+        "Other": 785,
+        "Font": 568954,
+        "XHR": 907,
+        "Fetch": 793
+      },
+      "savings": {
+        "F01": 33745163,
+        "F04": 187305,
+        "F07": 37540073.75,
+        "F08": 120587
+      },
+      "performance": 0.76,
+      "lcp": 4146.223562874557,
+      "host": "bsu.edu.az",
+      "green": false,
+      "hostedBy": null,
+      "runsTransfer": [
+        37894023,
+        37894023,
+        37894023
+      ],
+      "grams": 5.615894208599999,
+      "gramsGlobal": 5.615894208599999,
+      "rating": "F",
+      "underHomeLimit": false,
+      "underPageLimit": false
+    },
+    {
+      "name": "Arizona State University",
+      "country": "United States",
+      "url": "https://www.asu.edu",
+      "finalUrl": "https://www.asu.edu/",
+      "lighthouse": "13.7.0",
+      "transfer": 8295890,
+      "requests": 69,
+      "byType": {
+        "Document": 19206,
+        "Stylesheet": 110696,
+        "Script": 2199979,
+        "Image": 3472974,
+        "Media": 2445920,
+        "Fetch": 1414,
+        "XHR": 45701
+      },
+      "savings": {
+        "F01": 193025,
+        "F04": 868627,
+        "F07": 560887.2666666666,
+        "F08": 85559
+      },
+      "performance": 0.76,
+      "lcp": 2443.060320781658,
+      "host": "www.asu.edu",
+      "green": true,
+      "hostedBy": "Cloudflare",
+      "runsTransfer": [
+        8295890,
+        8295890,
+        8295890
+      ],
+      "grams": 1.0040515667,
+      "gramsGlobal": 1.229450898,
+      "rating": "F",
+      "underHomeLimit": false,
+      "underPageLimit": false
+    },
+    {
+      "name": "Istanbul Technical University",
+      "country": "Türkiye",
+      "url": "https://www.itu.edu.tr",
+      "finalUrl": "https://www.itu.edu.tr/",
+      "lighthouse": "13.7.0",
+      "transfer": 12793788,
+      "requests": 127,
+      "byType": {
+        "Document": 36736,
+        "Stylesheet": 75629,
+        "Script": 979924,
+        "Other": 511,
+        "Image": 11556515,
+        "Font": 119131,
+        "XHR": 23740,
+        "Fetch": 1602
+      },
+      "savings": {
+        "F01": 9432931,
+        "F04": 422354,
+        "F07": 4865005.6447926015,
+        "F08": 112351
+      },
+      "performance": 0.36,
+      "lcp": 37576.33355328967,
+      "host": "www.itu.edu.tr",
+      "green": false,
+      "hostedBy": null,
+      "runsTransfer": [
+        12793788,
+        12793788,
+        12793788
+      ],
+      "grams": 1.8960393816,
+      "gramsGlobal": 1.8960393816,
+      "rating": "F",
+      "underHomeLimit": false,
+      "underPageLimit": false
+    },
+    {
+      "name": "Stellenbosch University",
+      "country": "South Africa",
+      "url": "https://www.su.ac.za",
+      "finalUrl": "https://www.su.ac.za/en",
+      "lighthouse": "13.7.0",
+      "transfer": 16898911,
+      "requests": 111,
+      "byType": {
+        "Other": 4242,
+        "Document": 34186,
+        "Stylesheet": 108440,
+        "Font": 334874,
+        "Image": 1992899,
+        "Script": 829525,
+        "Media": 13524694,
+        "Fetch": 65432,
+        "Ping": 0,
+        "XHR": 4619
+      },
+      "savings": {
+        "F01": 1020314,
+        "F04": 360130,
+        "F07": 1564784.6170416663,
+        "F08": 133877
+      },
+      "performance": 0.54,
+      "lcp": 3998.0267743184677,
+      "host": "www.su.ac.za",
+      "green": true,
+      "hostedBy": "Cloudflare",
+      "runsTransfer": [
+        16898911,
+        16898911,
+        16898306
+      ],
+      "grams": 2.0452751983299997,
+      "gramsGlobal": 2.5044186102,
+      "rating": "F",
+      "underHomeLimit": false,
+      "underPageLimit": false
+    },
+    {
+      "name": "American University of Sharjah",
+      "country": "United Arab Emirates",
+      "url": "https://www.aus.edu",
+      "finalUrl": "https://www.aus.edu/",
+      "lighthouse": "13.7.0",
+      "transfer": 6128480,
+      "requests": 140,
+      "byType": {
+        "Document": 22534,
+        "Stylesheet": 73622,
+        "Font": 916520,
+        "Script": 2078743,
+        "Image": 3017575,
+        "Other": 8175,
+        "Fetch": 4154,
+        "XHR": 5641,
+        "Ping": 0,
+        "Preflight": 1516
+      },
+      "savings": {
+        "F01": 644776,
+        "F04": 973337,
+        "F07": 759858.1235567967,
+        "F08": 39018
+      },
+      "performance": 0.27,
+      "lcp": 11883.700402859735,
+      "host": "www.aus.edu",
+      "green": true,
+      "hostedBy": "Cloudflare",
+      "runsTransfer": [
+        6128480,
+        6129085,
+        6128480
+      ],
+      "grams": 0.7417299344,
+      "gramsGlobal": 0.908240736,
+      "rating": "F",
+      "underHomeLimit": true,
+      "underPageLimit": false
+    }
+  ]
+}

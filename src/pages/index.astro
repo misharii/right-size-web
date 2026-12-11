@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Sources from '../components/Sources.astro';
 
-const refs = ['malmodin2024', 'freitag2021', 'owid2024', 'almanac2024', 'swdm4', 'efwaaccreditation', 'koomey2015', 'a4ai', 'efwahome'];
+const refs = ['malmodin2024', 'freitag2021', 'lee2021', 'almanac2024', 'swdm4', 'efwaaccreditation', 'koomey2015', 'a4ai', 'efwahome'];
 const n = (k: string) => refs.indexOf(k) + 1;
 ---
 <Base title="Right-Size" description="Every page view has a carbon cost. Measure your website's footprint, get a plan of reviewed fixes, and keep it light.">
@@ -19,7 +19,7 @@ const n = (k: string) => refs.indexOf(k) + 1;
   <div class="cards">
     <div class="card">
       <div class="stat">1.4–3.9%</div>
-      <p>of global greenhouse-gas emissions come from ICT, comparable to aviation (about 2.5% of CO<sub>2</sub>).<sup><a href="#sources">{n('malmodin2024')},{n('freitag2021')},{n('owid2024')}</a></sup></p>
+      <p>of global greenhouse-gas emissions come from ICT, comparable to aviation (2.4% of CO<sub>2</sub>, about 3.5% of warming with contrails).<sup><a href="#sources">{n('malmodin2024')},{n('freitag2021')},{n('lee2021')}</a></sup></p>
     </div>
     <div class="card">
       <div class="stat">2.3–2.6&nbsp;MB</div>

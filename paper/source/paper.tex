@@ -1,0 +1,1358 @@
+% ---------------------------------------------------------------------------
+%  Right-Sizing the Web
+%  Future 17 x Eco-Friendly Web Alliance: "Globalising Website Sustainability Practices"
+%  Authors: Mishari Albuhairi and Anas Alhamdan (King Saud University)
+%
+%  Sections follow the structure set by the academic mentor:
+%  Title, Abstract, Introduction, Research Problem, Research Objectives,
+%  Literature Review, Methodology, Findings and Discussion, Recommendations,
+%  Conclusion, References (+ appendices).
+%
+%  Pilot audit results: research/data/pilot-2026-12.json (11 Dec 2026).
+% ---------------------------------------------------------------------------
+\documentclass[11pt, a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{csquotes}
+\usepackage{caption}
+\usepackage[backend=biber,style=numeric-comp,sorting=none,maxbibnames=4,minbibnames=1,giveninits=true,urldate=long]{biblatex}
+\addbibresource{references.bib}
+\DefineBibliographyStrings{english}{urlseen = {last visit:}}
+\renewcommand*{\bibfont}{\small}
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{200}
+\setcounter{biburllcpenalty}{200}
+\usepackage[hidelinks,
+            pdftitle={Right-Sizing the Web},
+            pdfauthor={Mishari Albuhairi and Anas Alhamdan}]{hyperref}
+\usepackage[nameinlink]{cleveref}
+
+% ----------------------------- brand colours -------------------------------
+\definecolor{f17navy}{HTML}{19486A}
+\definecolor{f17red}{HTML}{C5192D}
+\definecolor{qsgold}{HTML}{F7A700}
+\definecolor{sdg9}{HTML}{FD6925}
+\definecolor{sdg12}{HTML}{BF8B2E}
+\definecolor{sdg13}{HTML}{3F7E44}
+\definecolor{sdg17}{HTML}{19486A}
+\newcommand{\fseventeenlogo}{\includegraphics[height=1.45cm]{"F17 branding assets/Future17 logo/F17_Logo.png"}}
+\newcommand{\qslogo}{\includegraphics[height=1.45cm]{"F17 branding assets/QS logo/Asset 107@4x.png"}}
+\newcommand{\sdgchip}[2]{\colorbox{#1}{\textcolor{white}{\footnotesize\bfseries\ SDG #2\ }}}
+
+% ------------------------------- shorthands ---------------------------------
+\newcommand{\COtwo}{CO\textsubscript{2}}
+\newcommand{\COtwoe}{CO\textsubscript{2}e}
+\newcommand{\gpv}{\,g\,\COtwoe{} per page view}
+% Placeholder for results of the pilot audit (filled in later).
+\newcommand{\pending}[1]{\textcolor{f17red}{[\textbf{Pending audit data:} #1]}}
+
+% ------------------------------- typography ---------------------------------
+\titleformat{\section}{\normalfont\large\bfseries\color{f17navy}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .4ex minus .2ex}{1ex}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{f17red}}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.6ex plus .3ex minus .2ex}{0.6ex}
+\titleformat{\subsubsection}[runin]{\normalfont\normalsize\bfseries\color{f17navy}}{}{0pt}{}[.]
+\titlespacing*{\subsubsection}{0pt}{1.2ex plus .3ex}{0.6em}
+\setlist[itemize]{nosep,leftmargin=1.4em}
+\setlist[enumerate]{nosep,leftmargin=1.8em}
+\setlength{\emergencystretch}{2em}
+\captionsetup{font=small, labelfont=bf, labelsep=period}
+
+\lstdefinelanguage{json}{
+  basicstyle=\ttfamily\scriptsize, showstringspaces=false, breaklines=true,
+  morestring=[b]", stringstyle=\color{f17navy}, literate={:}{{\textcolor{f17red}{:}}}1
+}
+\lstset{frame=single, rulecolor=\color{black!25}, xleftmargin=2pt, xrightmargin=2pt}
+
+\begin{document}
+
+% -------------------------- branded title block -----------------------------
+\thispagestyle{plain}
+\noindent\fseventeenlogo\hfill\qslogo
+\par\vspace{0.9em}
+\noindent{\color{f17navy}\rule{\linewidth}{1.4pt}}
+\par\vspace{0.9em}
+\noindent{\LARGE\bfseries\color{f17navy} Right-Sizing the Web: Awareness, Practical Guidelines and Low-Carbon Decision Support for Globalising Website Sustainability\par}
+\vspace{0.5em}
+\noindent{\large\color{f17red} Future 17 Challenge: \emph{Globalising Website Sustainability Practices}, in partnership with the Eco-Friendly Web Alliance (UK)\par}
+\vspace{0.9em}
+\noindent{\small
+\begin{tabular}{@{}p{0.13\linewidth}@{\hspace{1.2em}}p{0.8\linewidth}@{}}
+  \textbf{Authors}  & Mishari Albuhairi and Anas Alhamdan, King Saud University, Saudi Arabia \\
+  \textbf{Partner}  & Shane Herath, Chair, Eco-Friendly Web Alliance (EFWA) \\
+  \textbf{Mentors}  & Ulviyya Mirzayeva (Baku State University) and Lucy Tawidian \\
+  \textbf{SDGs}     & \sdgchip{sdg9}{9}\ \sdgchip{sdg12}{12}\ \sdgchip{sdg13}{13}\ \sdgchip{sdg17}{17} \\
+  \textbf{Date}     & December 2026 \\
+\end{tabular}}
+\par\vspace{0.9em}
+\noindent{\color{f17navy}\rule{\linewidth}{0.6pt}}
+\par\vspace{0.5em}
+
+\begin{quote}
+\small
+\noindent\textbf{\color{f17navy}Abstract.}\quad
+Every page view uses electricity in data centres, networks and user devices,
+yet the emissions are invisible to the people who build, run and visit
+websites. Information and communication technology as a whole is estimated at
+roughly 1.4--3.9\% of global greenhouse-gas emissions, comparable to aviation,
+but published figures are contested and often repeated without sources. This
+paper asks how sustainable website practices can be adopted and scaled across
+countries with different grids, connectivity costs and skills. We review the
+measurement models, guidelines and accreditation scheme of the Eco-Friendly
+Web Alliance (EFWA), and find three gaps: low awareness among non-experts,
+measurement that is done once and then drifts, and an almost exclusive focus
+on page weight that ignores idle servers. We respond with a toolkit organised
+around EFWA's \emph{Measure, Act, Inspire} method: an open \COtwo{} calculator
+based on the Sustainable Web Design Model, a library of fixes rated by impact
+and effort, and a ``right-size your deployment'' guideline for hosting. We
+also built and deployed an awareness website whose adviser does not generate
+text: a decision tree in which the non-generative decision model Jev matches
+plain-language answers to a fixed set of options, so every recommendation
+comes from a reviewed library; a whole advice session uses about 3,800 input
+tokens. A pilot audit of six university home pages in six countries found
+five rated F and a median weight of 10.5~MB, four times the median web page.
+Images and video made up 88\% of the bytes, and two fixes that need no
+developer would cut the combined weight by an estimated 73\% and bring every
+home page under EFWA's 1\,g limit.
+
+\smallskip
+\noindent\textbf{\color{f17navy}Keywords:} sustainable web design; digital
+carbon footprint; Sustainable Web Design Model; green hosting; scale to zero;
+decision models; EFWA accreditation; digital inclusion.
+\end{quote}
+\noindent{\color{f17navy}\rule{\linewidth}{0.6pt}}
+
+
+% ============================== KEY TERMS ===================================
+\section*{Key terms}
+\label{sec:terms}
+
+The terms below are used throughout the paper with these meanings.
+
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}>{\raggedright\arraybackslash\bfseries}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}@{}}
+  \multicolumn{2}{@{}l}{\bfseries\color{f17navy}Emissions and energy}\\[2pt]
+  \midrule
+  \COtwoe{} (carbon dioxide equivalent) & All greenhouse gases expressed as the amount of \COtwo{} with the same warming effect. \\
+  Carbon footprint & The total greenhouse-gas emissions caused by an activity or product, in \COtwoe. \\
+  ICT & Information and communication technology: data centres, networks and user devices, including their manufacture. \\
+  kWh, Wh & Units of electrical energy; 1~kWh = 1,000~Wh. \\
+  Grid carbon intensity & Grams of \COtwoe{} emitted per kWh of electricity in a given grid; varies by country and hour. \\
+  Embodied emissions & Emissions from manufacturing equipment, allocated over its use. \\[6pt]
+  \multicolumn{2}{@{}l}{\bfseries\color{f17navy}Measuring websites}\\[2pt]
+  \midrule
+  Page view & One load of one web page by one visitor. \\
+  Data transfer (page weight) & Bytes sent to the browser to display a page, measured in KB or MB. \\
+  Page-view emissions & Estimated grams of \COtwoe{} caused by one page view across data centre, network and device. \\
+  SWDM & Sustainable Web Design Model: the method that converts data transfer into energy and emissions (\cref{app:method}). \\
+  CO2.js & Open-source library of the Green Web Foundation that implements SWDM. \\
+  Digital carbon rating & A grade from A+ to F for a page's emissions, based on the distribution of real web pages. \\
+  Audit & A measurement of a whole site's pages against stated limits, with the method recorded. \\[6pt]
+  \multicolumn{2}{@{}l}{\bfseries\color{f17navy}Hosting and infrastructure}\\[2pt]
+  \midrule
+  Green hosting & Hosting verified as running on renewable energy, for example listed in the Green Web Foundation dataset. \\
+  Idle capacity & Servers that consume power while doing little or no useful work; a \emph{comatose} server does none for months. \\
+  Right-sizing & Matching the servers kept running to the real traffic of a site. \\
+  Scale to zero & Running no server instance when there is no traffic and starting one on demand. \\
+  Cold start & The delay for the first request after scaling from zero. \\[6pt]
+  \multicolumn{2}{@{}l}{\bfseries\color{f17navy}Standards and claims}\\[2pt]
+  \midrule
+  EFWA & Eco-Friendly Web Alliance: UK social enterprise that audits and accredits low-carbon websites. \\
+  Accreditation & EFWA's Carbon-Conscious Website Accreditation, requiring low page emissions, green hosting and responsibility for remaining emissions. \\
+  Insetting, offsetting & Compensating remaining emissions through projects inside (insetting) or outside (offsetting) one's own value chain. \\
+  Greenwashing & Environmental claims that are exaggerated, unproven or misleading. \\[6pt]
+  \multicolumn{2}{@{}l}{\bfseries\color{f17navy}Decision support}\\[2pt]
+  \midrule
+  Fix library & The reviewed list of measures (\cref{app:fixes}) from which all recommendations are drawn. \\
+  Generative model (LLM) & A large language model that writes new text in reply to a prompt. \\
+  Decision model & A model that returns probabilities over given options instead of generating text. \\
+  Jev & TypeSafe's non-generative decision model, used here to match a user's answer to one of a fixed set of options. \\
+  Confidence & The probability a decision model gives its chosen option; low confidence triggers a clarifying question. \\
+  \bottomrule
+\end{longtable}}
+
+% ============================ 1. INTRODUCTION ===============================
+\section{Introduction}
+\label{sec:intro}
+
+A car journey or a flight has a visible cost; a website does not. Yet each page
+view moves data through a data centre, a network and a device, and each step
+draws electricity whose carbon intensity depends on the local grid
+\cite{swdm4}. Fossil \COtwo{} emissions reached a record of about 38~Gt in 2025
+\cite{carbonbrief2026}. Estimates of the share caused by information and
+communication technology (ICT) range from about 1.4\% \cite{malmodin2024} to
+2.1--3.9\% once supply chains are included \cite{freitag2021}; the
+ITU and World Bank put it at ``at least 1.7\%'' \cite{itu2023}. This is of the
+same order as aviation, which emitted about 2.4\% of anthropogenic \COtwo{}
+in 2018 and, counting its non-\COtwo{} effects such as contrails, caused about
+3.5\% of the net human warming effect \cite{lee2021}. Data centres alone used about 415~TWh in 2024, around 1.5\%
+of global electricity, and the IEA expects this to more than double by 2030 as
+artificial intelligence (AI) grows \cite{iea2025}.
+
+Websites are a visible and controllable part of this footprint. The median web
+page in 2024 weighed 2.65~MB on desktop and 2.31~MB on mobile
+\cite{almanac2024}, much of it images, video and scripts that bring little
+value to the reader. Practices that reduce this weight are well documented
+\cite{wsg2026,wholegrain2019}, and several also make sites faster and cheaper to
+run. Their adoption, however, is limited and uneven across the world.
+
+This paper is the research report of a Future~17 team working with the
+Eco-Friendly Web Alliance (EFWA), a UK social enterprise that audits and
+accredits low-carbon websites \cite{efwaabout}. The team spans Saudi Arabia,
+Azerbaijan, the United States, T\"urkiye, South Africa, Rwanda and the United
+Arab Emirates, which gives the work a natural international test bed. The
+project addresses SDG~9 (resilient, efficient digital infrastructure), SDG~12
+(responsible consumption of energy and hardware), SDG~13 (climate action) and
+SDG~17 (partnerships between universities, industry and EFWA) \cite{unsdg}.
+The challenge brief also names SDG~14: lower energy demand reduces the \COtwo{}
+that acidifies the oceans.
+
+The rest of the paper follows the structure set for the programme:
+\cref{sec:problem} states the research problem, \cref{sec:objectives} the aim
+and objectives, \cref{sec:lit} reviews the literature, \cref{sec:method}
+describes the methodology, \cref{sec:findings} presents findings and
+discussion, \cref{sec:recs} gives recommendations and \cref{sec:conclusion}
+concludes. Appendices hold the toolkit, the fix library, the estimation method,
+the audit protocol and the design of the decision-support flow.
+
+% ========================== 2. RESEARCH PROBLEM =============================
+\section{Research Problem}
+\label{sec:problem}
+
+The technical knowledge needed to build low-carbon websites exists. The
+problem is that it does not reach, convince or stay with the people who make
+decisions about websites. We identify five connected issues.
+
+\begin{enumerate}
+  \item \textbf{Invisibility.} Content editors, managers and visitors cannot
+        see the energy a page uses, so there is no demand for change.
+  \item \textbf{Unreliable figures.} Popular statistics such as ``the internet
+        emits more than aviation'' circulate without sources or compare
+        unlike quantities (\cref{sec:lit-footprint}). Estimates per page are
+        uncertain \cite{debugbear2023}. Weak numbers invite greenwashing and
+        make sceptics dismiss the issue.
+  \item \textbf{One-off measurement.} Sites are checked once and then grow
+        heavier as content is added, which is why EFWA requires quarterly
+        re-audits \cite{efwaaccreditation}.
+  \item \textbf{Narrow focus.} Most advice targets page weight. Servers that
+        run around the clock for sites with little traffic, and test copies
+        nobody uses, receive little attention, although about 30\% of
+        enterprise servers have been found to be ``comatose''
+        \cite{koomey2015}.
+  \item \textbf{Uneven context.} Guidance is written mostly for well-resourced
+        teams on low-cost, high-bandwidth connections. Grids, hosting markets,
+        data prices and skills differ widely between the countries in which
+        websites are built and used \cite{itu2025ff}.
+\end{enumerate}
+
+\noindent In short: \emph{how can sustainable website practices be made
+visible, trustworthy and actionable for non-experts, and adapted across
+countries, without the tools themselves adding significant emissions?}
+
+% ======================== 3. RESEARCH OBJECTIVES ============================
+\section{Research Objectives}
+\label{sec:objectives}
+
+\textbf{Aim.} To explore how sustainable website practices can be adapted and
+scaled globally, and to give institutions a practical, evidence-based way to
+measure, reduce and keep reducing the carbon footprint of their websites.
+
+\noindent\textbf{Objectives.}
+\begin{enumerate}[label=O\arabic*.]
+  \item Establish, from primary sources, what is known about the carbon
+        footprint of websites and how reliably it can be estimated.
+  \item Review existing guidelines, standards and EFWA's accreditation
+        process, and identify gaps.
+  \item Compile practical measures, rated by impact and effort, that cover
+        content, code, delivery \emph{and} hosting infrastructure.
+  \item Design a toolkit and an awareness prototype that turn this knowledge
+        into decisions, while keeping the prototype's own footprint low and
+        disclosed.
+  \item Propose a pilot audit and a route to scale from universities to other
+        institutions and countries.
+\end{enumerate}
+
+\noindent\textbf{Research questions.}
+\begin{enumerate}[label=RQ\arabic*.]
+  \item How large is the footprint of a typical page view, and how far can
+        current estimation methods be trusted?
+  \item Which practices give the largest reduction for the least effort, and
+        does infrastructure deserve more attention than it receives?
+  \item How can decision support be delivered to non-experts with a minimal
+        and transparent footprint of its own?
+  \item What must change when these practices are applied in different
+        countries?
+\end{enumerate}
+
+% ========================== 4. LITERATURE REVIEW ============================
+\section{Literature Review}
+\label{sec:lit}
+
+\subsection{The size of the footprint, and its uncertainty}
+\label{sec:lit-footprint}
+
+The widely quoted figure that ICT causes 3.7\% of global emissions comes from
+The Shift Project, which estimated that ICT's share of greenhouse gases rose
+from 2.5\% to 3.7\% between 2013 and 2018 \cite{shift2019}. It is repeated by
+many blogs, often as ``the internet'' and often without a source. EFWA's own
+pages state that the internet contributes ``3.7\% of global emissions -- more
+than the aviation industry'', also without a source \cite{efwahome,efwaabout}. Peer-reviewed work gives a wider and partly lower range.
+Freitag et al.\ estimate 1.8--2.8\% of global greenhouse gases, or
+2.1--3.9\% when supply chains are included \cite{freitag2021}. Malmodin et al.\
+estimate about 1.4\% (around 760~Mt\,\COtwoe) for 2020 \cite{malmodin2024}.
+The ITU and World Bank report a literature range of 1.5--4\% and their own
+estimate of at least 1.7\% \cite{itu2023}.
+
+The most authoritative estimate for aviation is the assessment by Lee et al.:
+aviation emitted about 1,000~Mt of \COtwo{} in 2018, approximately 2.4\% of
+anthropogenic \COtwo{} emissions including land-use change, and, because
+contrails and nitrogen oxides add to the effect of its \COtwo{}, it caused
+about 3.5\% of the net anthropogenic effective radiative forcing in 2011
+\cite{lee2021}; Our World in Data gives 2.5\% of \COtwo{} for 2019
+\cite{owid2024}. The two sectors are therefore of the same order, but the
+comparison depends on what is compared. ``More than aviation'' holds only
+when the upper ICT estimates, which cover all greenhouse gases and supply
+chains, are set against aviation's \COtwo{} alone; set against aviation's
+full warming effect of 3.5\%, the ICT range of 1.4--3.9\% lies on both sides
+of it. We therefore describe ICT as \emph{comparable} to aviation, use the
+range rather than a single number, and suggest that EFWA cite its source and
+use the same wording.
+
+\subsection{Measuring a page view}
+\label{sec:lit-measure}
+
+The most widely used method is the Sustainable Web Design Model (SWDM),
+now in version~4 \cite{swdm4}. It converts the data transferred for a page view
+into energy using fixed intensities for three segments (data centres
+0.055, networks 0.059 and user devices 0.080~kWh/GB of operational energy,
+plus embodied energy of 0.012, 0.013 and 0.081~kWh/GB), then multiplies by
+the carbon intensity of the grid, by default the global average of
+494~g\,\COtwoe/kWh. The model is implemented in the open-source CO2.js library
+of the Green Web Foundation \cite{co2js} and in the Website Carbon Calculator,
+which reports an average of about 0.36\gpv{} \cite{websitecarbon}. Digital
+carbon ratings from A+ to F are defined by percentiles of the HTTP Archive,
+with A+ at 0.040\,g or less and F above 0.36\,g \cite{swdratings}
+(\cref{tab:ratings}, \cref{app:method}).
+
+\subsubsection{Limits}
+DebugBear, a web-performance company, declines to report website carbon at
+all \cite{debugbear2023}. Its arguments are that network energy is largely
+fixed regardless of traffic, that device emissions are mostly embodied, that
+server-side work is ignored, and that bytes are a weak predictor of energy.
+Klinchova et al.\ measure load times rather than energy and treat faster
+loading as a proxy for lower consumption \cite{klinchova2025}. Shane Herath,
+Chair of EFWA, makes a similar point about cloud providers, whose carbon
+accounting is opaque and depends on hidden assumptions
+\cite{herath2026fog,herath2026cloudmaths}. We conclude that per-page figures
+are best used as \emph{consistent relative indicators}, to compare pages and
+track progress, rather than as exact emissions, and that the method behind
+every number must be published.
+
+\subsection{Guidelines and practice}
+\label{sec:lit-guidance}
+
+The W3C Web Sustainability Guidelines (WSG) collect practices for user
+experience design, web development, hosting and business strategy. They are a
+\emph{Draft Group Note} of the W3C Sustainable Web Interest Group, updated in
+December 2026, and are not a formal W3C standard \cite{wsg2026}. Practitioner
+sources converge on the same core measures: compress and resize images and
+use modern formats, avoid auto-playing video, use fewer and lighter fonts and
+scripts, cache, and choose green hosting \cite{wholegrain2019,krystal2026}.
+Unilever's programme is a rare large-scale case. It moved its sites to green
+hosting, adopted WebP images (``up to 30\% less data than a JPEG''), added
+play/pause controls to video and set a budget of 1.5~MB per page against a
+2.4~MB global average \cite{unilever2023}. Its baseline audit found 0.56\gpv{}
+and about 8.9~t\,\COtwoe{} per year \cite{wholegrainunilever}; no overall
+percentage reduction has been published.
+
+\subsection{Hosting and idle infrastructure}
+\label{sec:lit-idle}
+
+A server consumes a large share of its peak power even when it does no useful
+work. Koomey and Taylor found that 30\% of about 4,000 enterprise servers had
+delivered no useful work for six months \cite{koomey2015}. In an Amsterdam
+pilot on power management, even the busiest servers spent more than a third of
+their energy on idle cycles \cite{leap2020}. The Green Software Foundation
+recommends scaling down applications when they are not used, because idle
+applications still consume CPU through timers, health checks and garbage
+collection \cite{gsfscale}. The Green Web Foundation names provisioning (how
+much capacity is kept running) and provider choice (how clean its energy is)
+as the two main levers for hosting \cite{adams2019}. Serverless platforms can
+\emph{scale to zero}, running no instance when there is no traffic, at the
+cost of a delay (a ``cold start'') for the next visitor. A 2026 preprint using
+a learned keep-alive policy on a public cloud trace reports 77\% less idle
+keep-alive carbon and 52\% fewer cold starts than a static policy
+\cite{sun2026}. Herath argues that such architectural choices are ``the first
+line of climate defence'' \cite{herath2026arch}. Despite this, current web
+calculators, including SWDM, count only data transfer and do not capture idle
+capacity.
+
+\subsection{The EFWA standard and accreditation}
+\label{sec:lit-efwa}
+
+EFWA summarises its approach as \emph{Measure, Act, Inspire}: obtain a free
+audit, keep pages under 0.35\gpv{} with the home page under 1\,g and use green
+hosting, then ``let the world know'' \cite{efwahome}. The 0.35\,g limit was set
+by its Scientific Advisory Board, chaired by Shane Herath, and replaced an
+earlier 0.65\,g limit in April 2025 \cite{efwaaccreditation,efwasab}. Audits
+cover the whole site, not only one page, and use a public method that
+incorporates CO2.js; it accounts for data transfer, the energy source of the
+data centre, grid intensity (the IEA international average) and caching for
+returning visitors, and adds 10\% when hosting is not green \cite{efwaprocess}.
+The \emph{Carbon-Conscious Website Accreditation} has three requirements:
+average emissions under the limit, green hosting, and taking responsibility for
+the remaining annual footprint through insetting or verified offset projects
+\cite{efwaaccreditation}. Accredited sites are audited quarterly, given notice
+to correct problems, and listed in a public Verification Directory
+\cite{efwaprocess,efwadirectory}. Fees scale with revenue, with full waivers
+for registered charities, not-for-profits and selected public-sector bodies,
+including state-sector education \cite{efwafaq,efwaaccreditation}.
+
+\subsection{AI, energy and decision models}
+\label{sec:lit-ai}
+
+AI advice has an energy cost of its own, a concern Herath raises directly
+\cite{herath2026ai}. Luccioni et al.\ measured 88 models and found that
+generating text uses on average about 23 times more energy per query than
+classifying it (0.047 versus 0.002~kWh per 1,000 queries), and that
+general-purpose generative models used 8--15 times more energy than a small
+task-specific model on the same classification task \cite{luccioni2024}.
+Google reports a median of 0.24~Wh per Gemini text prompt \cite{elsworth2025};
+Epoch AI estimates about 0.3~Wh for a typical GPT-4o query, rising to about
+2.5~Wh with long inputs \cite{epoch2025}.
+
+Non-generative models offer an alternative for tasks that are really
+decisions. Jev, from TypeSafe, is a ``System One'' model that does not write
+replies. It reads a \emph{state} (text, JSON, or images) and answers typed
+questions: a yes/no probability (\emph{noul}), a choice among up to 255
+described options with probabilities and a confidence value (\emph{choice}),
+or a position on an ordered rubric (\emph{score}) \cite{jevdocs,jevapi}. It is
+available on Cloudflare Workers AI \cite{jevcloudflare}. An independent
+benchmark across 37 datasets found Jev ahead of a 27-billion-parameter
+open model on 27 datasets, with well-calibrated probabilities that support
+abstaining when unsure; all models tested were weaker on low-resource
+languages and fine-grained rubric judgments \cite{deusser2026}. TypeSafe does
+not publish Jev's size or energy use. Open research models of the
+Joint-Embedding Predictive Architecture (JEPA) family also avoid generation
+\cite{assran2023,chen2026vljepa}, but they are not trained on web pages and
+would need further training to evaluate them.
+
+\subsection{Digital inclusion}
+\label{sec:lit-inclusion}
+
+Heavy pages cost users money as well as energy. The Alliance for Affordable
+Internet's ``1 for 2'' target, adopted by the UN Broadband Commission, is 1~GB
+of mobile data for no more than 2\% of average monthly income \cite{a4ai}. In
+2025, 130 of 205 economies met the target, but in low-income economies nine in
+ten people faced a 5~GB basket costing more than 10\% of income
+\cite{itu2025ff}. At the median page weight, every few hundred page views use
+a gigabyte. Lighter websites therefore support access as well as climate
+goals.
+
+\subsection{Gap}
+The literature offers models, checklists and an accreditation scheme, but
+little on (i)~making the footprint visible and credible to non-experts, (ii)
+keeping improvements from fading, (iii)~idle hosting capacity, which
+per-page models cannot see, and (iv)~delivering advice whose own footprint is
+small and disclosed. Adaptation to different countries is rarely discussed.
+
+% ============================ 5. METHODOLOGY ================================
+\section{Methodology}
+\label{sec:method}
+
+We follow a design-oriented, mixed-methods approach in five stages.
+
+\subsubsection{1. Structured desk review}
+Primary sources were preferred: peer-reviewed papers, reports of
+intergovernmental bodies (IEA, ITU, World Bank), model documentation (SWDM,
+CO2.js) and EFWA's own pages. Practitioner blogs supplied practice examples
+but every quantitative claim was traced to its origin; claims without a
+traceable source were excluded (\cref{sec:find-credibility}).
+
+\subsubsection{2. Expert consultation}
+The team presented its draft framework to Shane Herath, Chair of EFWA and its
+Scientific Advisory Board, on 19 November 2026 and recorded his feedback
+\cite{herath2026meeting} (\cref{sec:find-partner}).
+
+\subsubsection{3. Framework and toolkit design}
+EFWA's \emph{Measure, Act, Inspire} method was used as the backbone. Measures
+from the review were collected into a fix library (\cref{app:fixes}) and rated
+for impact (likely reduction in data transfer or idle energy) and effort
+(skills and time needed), and organised by role into a checklist
+(\cref{app:toolkit}).
+
+\subsubsection{4. Prototype}
+An awareness website, \emph{Right-Size}, was built and deployed with four
+elements: a \COtwo{} calculator, a decision-support adviser, a live meter
+showing the footprint of each visit, and an open methodology page
+(\cref{sec:prototype}, \cref{app:evaluator}), available at
+\url{https://right-size.cloud.run} \cite{rightsize}. Pages are
+static HTML with no web fonts, trackers or cookies; the server runs on Google
+Cloud Run in a region labelled low-carbon (europe-north1, Finland) and scales
+to zero when idle. Jev is called through OpenRouter's Decisions API
+\cite{openrouterdecisions}. After a measurement or a fix plan, visitors can
+download a PDF report, which the browser builds from results already on the
+page, so no PDF software is downloaded and nothing is stored. The code, fix
+library and question tree are public.
+
+\subsubsection{5. Pilot audit}
+The home pages of the team members' universities were audited on 11 December
+2026 with a fixed protocol (\cref{app:protocol}). Data transfer, requests and
+resource types were recorded with Lighthouse~13.7 through the PageSpeed
+Insights API (mobile emulation, empty cache) \cite{psi}; emissions were
+estimated with CO2.js using SWDM~v4 and the global grid intensity, so that
+sites in different countries are compared on equal terms; and hosting was
+checked with the Green Web Foundation's Greencheck API \cite{gwfgreencheck}.
+The universities are King Saud University (Saudi Arabia), Baku State
+University (Azerbaijan), Arizona State University (United States), Istanbul
+Technical University (T\"urkiye), Stellenbosch University (South Africa) and
+the American University of Sharjah (United Arab Emirates). No university in
+Rwanda had been selected at the time of writing. Because the sites belong to
+the institutions, fixes could not be applied and re-tested by the team;
+savings are estimated from Lighthouse's own per-audit estimates
+(\cref{app:method}).
+
+\subsubsection{Ethics}
+Only public web pages are measured; no personal data are collected and no
+users are involved. Results describe institutions' websites, not
+individuals, and will be shared with the institutions, in line with the
+Future~17 Ethics Pack.
+
+% ===================== 6. FINDINGS AND DISCUSSION ===========================
+\section{Findings and Discussion}
+\label{sec:findings}
+
+\subsection{Pilot audit of university websites}
+\label{sec:find-audit}
+
+\Cref{tab:audit} gives the baseline; the results and a PDF report for each
+university are also published on the project website \cite{rightsizeresults}. Five of the six home pages are rated F.
+Their median weight is 10.5~MB, about four times the median web page of
+2.3--2.6~MB \cite{almanac2024}, and the heaviest, Baku State University, moves
+37.9~MB on a single visit. Only two home pages, King Saud University and the
+American University of Sharjah, are under EFWA's 1\,g home-page limit, and
+only King Saud University's would meet the 0.35\,g limit that applies to
+other pages.
+
+\begin{table}[tb]
+  \centering\small
+  \caption{Baseline audit of university home pages, 11 December 2026
+  (Lighthouse~13.7, mobile, empty cache; SWDM~v4 via CO2.js, global grid
+  intensity). Rating per \cite{swdratings}; EFWA home-page limit 1\,g.}
+  \label{tab:audit}
+  \begin{tabular}{@{}lrrrrrcl@{}}
+    \toprule
+    \textbf{University} & \textbf{MB} & \textbf{Req.} & \textbf{Images} & \textbf{Video} & \textbf{g/view} & \textbf{Rating} & \textbf{Green host} \\
+    \midrule
+    King Saud (SA)           &  1.07 &  52 & 11\% &  0\% & 0.159 & C & No \\
+    Baku State (AZ)          & 37.89 &  75 & 97\% &  0\% & 5.616 & F & No \\
+    Arizona State (US)       &  8.30 &  69 & 42\% & 29\% & 1.004\textsuperscript{a} & F & Yes\textsuperscript{b} \\
+    Istanbul Technical (TR)  & 12.79 & 127 & 90\% &  0\% & 1.896 & F & No \\
+    Stellenbosch (ZA)        & 16.90 & 111 & 12\% & 80\% & 2.045\textsuperscript{a} & F & Yes\textsuperscript{b} \\
+    American U.\ Sharjah (AE) &  6.13 & 140 & 49\% &  0\% & 0.742\textsuperscript{a} & F & Yes\textsuperscript{b} \\
+    \midrule
+    Median                   & 10.54 &  93 &      &      & 1.450 & F & \\
+    \bottomrule
+  \end{tabular}\\[3pt]
+  \parbox{\linewidth}{\footnotesize \textsuperscript{a}Reduced by CO2.js for
+  green hosting; at the global grid average the values are 1.229, 2.504 and
+  0.908\,g. \textsuperscript{b}Reported green by the Green Web Foundation
+  through Cloudflare, the content-delivery network in front of the site; the
+  origin servers could not be verified.}
+\end{table}
+
+\textbf{Images and video dominate.} Across the six pages, images account for
+68.5\% of all bytes and video for 19.2\%; scripts account for 8.5\% and fonts
+for 2.7\%. At Baku State and Istanbul Technical, images make up 97\% and 90\%
+of the page, and Lighthouse estimates that compression and resizing alone
+would save 33.8~MB and 9.4~MB. At Stellenbosch, a video downloaded on page
+load accounts for 13.5~MB, 80\% of the page, and at Arizona State video adds
+2.5~MB. King Saud University is the exception: its weight is mostly scripts
+(0.55~MB) and fonts (0.30~MB), where fixes F04 and F05 apply.
+
+\textbf{Two quick wins would bring every home page under the limit.}
+\Cref{tab:quickwins} applies Lighthouse's estimated image savings (F01) and
+removes video downloaded on page load (F02, click-to-play). Combined weight
+falls from 83.1~MB to 22.1~MB, an estimated 73\% reduction, and every home
+page falls under EFWA's 1\,g limit; Stellenbosch would reach rating E
+(0.285\,g), under the 0.35\,g page limit. Both fixes are tasks for content
+editors and need no developer (\cref{tab:fixes}). At an illustrative one
+million home-page views a year, Baku State's home page alone would fall from
+about 5.6 to 0.6~t\,\COtwoe.
+
+\begin{table}[tb]
+  \centering\small
+  \caption{Estimated effect of two content fixes: F01 (compress and resize
+  images, at Lighthouse's estimate) and F02 (click-to-play video). Estimates,
+  not re-tests.}
+  \label{tab:quickwins}
+  \begin{tabular}{@{}lrrrrc@{}}
+    \toprule
+    \textbf{University} & \textbf{MB before} & \textbf{MB after} & \textbf{Change} & \textbf{g/view after} & \textbf{Rating} \\
+    \midrule
+    King Saud            &  1.07 & 1.06 &  $-1\%$ & 0.158 & C \\
+    Baku State           & 37.89 & 4.15 & $-89\%$ & 0.615 & F \\
+    Arizona State        &  8.30 & 5.66 & $-32\%$ & 0.685 & F \\
+    Istanbul Technical   & 12.79 & 3.36 & $-74\%$ & 0.498 & F \\
+    Stellenbosch         & 16.90 & 2.35 & $-86\%$ & 0.285 & E \\
+    American U.\ Sharjah &  6.13 & 5.48 & $-11\%$ & 0.664 & F \\
+    \midrule
+    Total                & 83.1  & 22.1 & $-73\%$ & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Hosting cannot be verified from outside.} Three sites were reported as
+green, all because they are served through Cloudflare; the Green Web
+Foundation check sees the content-delivery network, not the university's own
+servers, and the other three sites could not be verified as green. Where and
+how a site is hosted, and whether servers sit idle, can only be answered by
+the institution, which is why the adviser asks (\cref{sec:prototype}).
+
+\textbf{Weight also costs speed and access.} The heaviest pages were also slow
+on an emulated mobile connection: the largest content element took 37.6~s to
+appear at Istanbul Technical and 11.9~s at the American University of Sharjah.
+On a metered mobile plan, one visit to Baku State's home page uses about 4\% of
+a gigabyte (\cref{sec:lit-inclusion}). Baku State's site also responded only
+over unencrypted HTTP, which is outside the scope of this paper but worth
+reporting to the institution.
+
+\subsection{The footprint is real, but its size is contested}
+Across peer-reviewed sources ICT accounts for roughly 1.4--3.9\% of global
+greenhouse gases (\cref{sec:lit-footprint}). This is large enough to matter
+and comparable to aviation, but the uncertainty is wide. For RQ1, the honest
+answer is that a page view under default SWDM~v4 assumptions emits about
+0.15\,g\,\COtwoe{} per megabyte transferred (\cref{app:method}), so the median
+page of about 2.3--2.6~MB sits near 0.35\,g, and that this number is a
+consistent indicator rather than a measurement.
+
+\subsection{EFWA's limit is set at today's median page}
+Under default SWDM~v4 assumptions, 0.35\,g corresponds to about 2.4~MB of
+transfer, almost exactly the median page and the threshold between ratings E
+and F (\cref{tab:ratings}). In practice, about half of the web's pages are
+over the limit, and a site meets it by being lighter than the typical page,
+not by being exceptional. Unilever's 1.5~MB budget \cite{unilever2023} shows
+that a large organisation can set a target well below it. The university home
+pages in our pilot were far heavier than the typical page, with a median of
+10.5~MB (\cref{sec:find-audit}). Because image and
+video bytes make up most of the weight, the largest reductions often need no
+developer at all (\cref{tab:fixes}).
+
+\subsection{Improvements fade without re-measurement}
+Sites grow as pages, images and third-party scripts are added. Herath
+emphasised that a single measurement is not enough and that EFWA audits the
+whole site quarterly, a frequency its advisory board judged sufficient given
+that audits have their own cost \cite{herath2026meeting,efwaaccreditation}.
+The toolkit therefore treats measurement as a cycle, not an event
+(\cref{app:protocol}).
+
+\subsection{Idle infrastructure is the blind spot}
+Per-page models count bytes, so a site that sends very little data from a
+server running all year for a handful of visitors looks efficient. The
+evidence in \cref{sec:lit-idle} suggests that idle capacity is a large and
+neglected share of hosting energy. Herath confirmed that low server
+utilisation and ``ghost servers'' have been a problem for years and that
+progress with hosting providers is slow because the industry prioritises speed
+\cite{herath2026meeting}. For low-traffic sites such as departmental pages,
+event sites and test environments, \emph{right-sizing}, through scale to zero,
+scheduled shutdown and smaller instances, is a high-impact measure that also
+cuts cost. This answers the second half of RQ2: infrastructure deserves more
+attention than it receives, and the toolkit gives it its own step.
+
+\subsection{Credibility matters as much as accuracy}
+\label{sec:find-credibility}
+During the review we found that several popular blog figures could not be
+traced to any source, that ``more than aviation'' compares unlike quantities,
+and that a frequently cited Unilever reduction does not exist in Unilever's
+own report. Misleading environmental claims are increasingly regulated; Herath
+describes IT sustainability as having entered a ``mandate era''
+\cite{herath2025mandate} and advises buyers to see through suppliers'
+greenwashing \cite{herath2025greenwash}. An awareness campaign built on weak
+numbers would undermine itself. Our prototype therefore publishes its method,
+labels estimates as estimates, and cites a source for every figure.
+
+\subsection{The cost of advice, and why the adviser does not generate text}
+\label{sec:find-ai}
+Herath asked how much carbon an AI adviser would add, and noted that it could
+still be a net benefit if its advice reduces emissions elsewhere
+\cite{herath2026meeting}. Two observations follow. First, the payback is fast
+even for a generative model: removing 1~MB from a page saves about 0.3~Wh per
+view under SWDM~v4, so even a five-prompt LLM conversation (about 1.2~Wh at
+0.24~Wh per prompt \cite{elsworth2025}) is repaid after a few page views of a
+lighter page. Second, the task is a \emph{decision}, not a piece of writing:
+the adviser must choose which known fixes apply and in what order. A
+generative model would spend energy writing text and could invent fixes that
+are not in any guideline. We therefore designed the adviser as a decision tree
+in which Jev only selects among reviewed options, and recommendations are
+assembled from templates (\cref{sec:prototype}). Because Jev's energy use is
+not published, we do not claim a figure for it; the prototype logs tokens per
+session and the paper's claim is limited to what is known: classification
+tasks use far less energy than generation in comparable models
+\cite{luccioni2024}, and no output text is generated at all.
+
+In testing on the deployed site, each of the four answers used about 430--460
+input tokens and the final plan one request of about 2,000 tokens, so a whole
+session used about 3,800 input tokens at a cost of about US\$0.0002. Free-text
+answers were matched to the intended option with confidence between 0.79 and
+1.0, and a meaningless answer (``banana'') received a confidence of 0.37 and
+triggered a clarifying question, as designed.
+
+\subsection{Partner feedback}
+\label{sec:find-partner}
+Herath judged the brief and the team's approach to be well aligned and on
+the right track \cite{herath2026meeting}. He supported involving universities
+and called the pilot idea valuable because ``ideas only matter if they are
+executed''. He described the usual path as audit, then reduce heavy pages,
+then accreditation. He welcomed the attention to idle servers and to
+misleading green claims, and asked for the AI component's own footprint to be
+assessed.
+
+\subsection{Adapting across countries}
+\label{sec:find-global}
+The same page has a different footprint in different places because grid
+carbon intensity varies widely; we use the global average for fair comparison
+but recommend local intensities for local reporting. Connectivity costs vary
+even more (\cref{sec:lit-inclusion}), which makes page weight a question of
+access in low-income markets. Availability of verified green hosting also
+differs between countries, so the toolkit's hosting step offers alternatives:
+green regions of large cloud providers, or right-sizing where no green option
+exists. Language matters for awareness: decision models are weaker on
+low-resource languages \cite{deusser2026}, so the adviser keeps its options
+short and plain, and its fixed option set can be translated and reviewed
+without retraining.
+
+\subsection{Limitations}
+Per-page models exclude server-side processing and idle capacity, and their
+segment intensities are global averages \cite{debugbear2023}. The pilot covers
+the home pages only of a small, non-random sample of six universities, measured
+on one day; the three runs per page returned identical results, which suggests
+that the PageSpeed service reused its own result, so each page was in effect
+measured once. Savings are Lighthouse's estimates, not re-tests, and the green
+hosting check sees content-delivery networks rather than origin servers. Jev's energy use and
+architecture are not published, so the adviser's footprint can be bounded
+only indirectly. The effect of awareness on behaviour is argued from
+literature and partner experience; it has not yet been measured.
+
+% ========================= 7. RECOMMENDATIONS ===============================
+\section{Recommendations}
+\label{sec:recs}
+
+\subsection{Measure, Act, Inspire: the toolkit}
+\label{sec:prototype}
+
+\subsubsection{Measure}
+Audit the whole site, not one page, with an open method (SWDM~v4 via CO2.js)
+and report grams per page view against EFWA's limits, together with the
+inputs used. Check hosting against the Green Web Foundation dataset. Record a
+baseline and repeat quarterly.
+
+\subsubsection{Act}
+Apply fixes in order of impact and effort (\cref{tab:fixes}). The awareness
+prototype's adviser walks a non-expert through this step
+(\cref{fig:flow}). A deterministic audit first produces facts about the page;
+then the adviser asks a few plain questions (who maintains the site, where
+it is hosted, how traffic varies, whether test copies run all the time). At
+each step Jev maps the user's free-text answer to one of the step's described
+options, which selects the next branch. Separate yes/no questions decide which
+fixes in the library apply, and a rubric question ranks their priority. If
+Jev's confidence falls below a threshold, the adviser asks a clarifying
+question instead of guessing. The result is a ranked list of fixes from the
+library, with templated explanations and estimated savings.
+
+\begin{figure}[tb]
+  \centering
+  \begin{tikzpicture}[
+      node distance=3.2mm,
+      box/.style={draw=f17navy, rounded corners=2pt, align=center,
+                  font=\footnotesize, text width=0.6\linewidth, inner sep=3pt},
+      jev/.style={box, fill=qsgold!18},
+      arr/.style={-{Stealth[length=2mm]}, f17navy}]
+    \node[box] (audit) {\textbf{1. Deterministic audit}: Lighthouse + CO2.js (SWDM v4) + green-hosting check $\rightarrow$ page facts and issue codes};
+    \node[jev, below=of audit] (q) {\textbf{2. Plain-language questions}: user answers freely; \textbf{Jev \emph{choice}} maps each answer to one described option and selects the next branch};
+    \node[jev, below=of q] (fit) {\textbf{3. Applicability and priority}: \textbf{Jev \emph{noul}} decides which library fixes apply; \textbf{Jev \emph{score}} ranks severity};
+    \node[box, below=of fit] (conf) {\textbf{4. Confidence gate}: low confidence $\rightarrow$ clarifying question (back to 2)};
+    \node[box, below=of conf] (out) {\textbf{5. Ranked fix list} from the reviewed library, templated text, estimated savings; tokens and \COtwo{} of the session shown on the live meter};
+    \draw[arr] (audit) -- (q);
+    \draw[arr] (q) -- (fit);
+    \draw[arr] (fit) -- (conf);
+    \draw[arr] (conf) -- (out);
+    \draw[arr] (conf.east) -- ++(0.35,0) |- (q.east);
+  \end{tikzpicture}
+  \caption{Decision-support flow of the awareness prototype. Measurement is
+  deterministic; Jev only selects among reviewed options; no text is
+  generated. Details in \cref{app:evaluator}.}
+  \label{fig:flow}
+\end{figure}
+
+\subsubsection{Inspire}
+Re-test, publish the before-and-after result, apply for EFWA accreditation and
+join the Verification Directory \cite{efwadirectory}. The prototype's PDF
+report supports this step: it records the measurement, the method and its
+limits, the projected effect of the quick wins and, given monthly page views, a
+yearly estimate, so that a baseline and a re-test can be compared and shared
+inside the institution. It states that it is an independent estimate, not an
+EFWA audit. The landing page itself
+shows a live meter of the estimated footprint of each interaction, including
+the adviser's calls, runs on the same scale-to-zero setup it recommends, and
+links to a methodology page that explains every number.
+
+\subsection{Priorities by role}
+\begin{itemize}
+  \item \textbf{Content editors}: resize and compress images, use WebP or
+        AVIF, replace auto-playing video with click-to-play.
+  \item \textbf{Developers}: lazy-load media, cut unused scripts and fonts,
+        set caching headers, set a page-weight budget (for example 1.5~MB).
+  \item \textbf{IT and hosting}: choose verified green hosting or low-carbon
+        regions; right-size servers; scale low-traffic sites to zero; switch
+        off test environments outside working hours.
+  \item \textbf{Management and communications}: adopt quarterly audits, state
+        claims only with published methods, seek accreditation, and take
+        responsibility for remaining emissions only \emph{after} reducing them.
+\end{itemize}
+
+\begin{table}[tb]
+  \centering\footnotesize
+  \caption{Highest-priority fixes (full library in \cref{app:fixes}).}
+  \label{tab:fixes}
+  \begin{tabularx}{\linewidth}{@{}Xcc@{}}
+    \toprule
+    \textbf{Fix} & \textbf{Effort} & \textbf{Impact} \\
+    \midrule
+    Compress, resize and convert images (WebP/AVIF) & Low & High \\
+    Click-to-play instead of auto-play video        & Low & High \\
+    Lazy-load images and embeds                     & Low & Med.--High \\
+    Remove unused scripts, trackers and fonts       & Med. & Medium \\
+    Caching and a CDN                               & Med. & Medium \\
+    Verified green hosting or low-carbon region     & Med. & High \\
+    Scale to zero / scheduled shutdown              & Med. & High\textsuperscript{*} \\
+    Quarterly re-audit                              & Low & Sustains gains \\
+    \bottomrule
+  \end{tabularx}\\[2pt]
+  {\scriptsize\textsuperscript{*}For low-traffic sites and test environments.}
+\end{table}
+
+\subsection{Scaling globally}
+We propose a three-step route. (1)~\emph{Pilot}: the six universities audited here, joined by
+a university in Rwanda, extend the audit to their most visited pages, apply
+the image and video fixes, re-test, and publish their results. (2)~\emph{Network}: the toolkit
+and results are shared through university networks such as Future~17 and QS,
+since state-sector education qualifies for EFWA fee waivers
+\cite{efwafaq}. (3)~\emph{Standard}: participating institutions seek
+accreditation, and the Verification Directory provides public, comparable
+evidence across countries, supporting EFWA's goal of one million
+carbon-conscious websites by 2030 \cite{efwaabout}.
+
+% ============================ 8. CONCLUSION =================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Websites are a modest but growing and highly controllable part of the
+digital footprint. The barrier to low-carbon websites is less a lack of
+technology than a lack of visibility, credibility and follow-through. This
+paper has shown that the most effective measures are often simple, that
+EFWA's limit corresponds to today's median page, that improvements fade
+without regular re-measurement, and that idle hosting capacity is a blind
+spot of current calculators. We proposed a toolkit built on EFWA's
+\emph{Measure, Act, Inspire} method, a ``right-size your deployment''
+guideline, and an awareness prototype whose adviser makes decisions without
+generating text, so that it recommends only reviewed fixes and keeps its own
+footprint small and visible. Universities, as public institutions with large
+websites and a teaching mission, are well placed to lead, starting with the
+pilot audit reported here: five of six university home pages were rated F,
+and two content fixes that need no developer would cut their combined weight by
+an estimated 73\% and bring all six under EFWA's home-page limit.
+
+\section*{Author contributions}
+Contributions are stated with the CRediT taxonomy (Contributor Roles Taxonomy, ANSI/NISO Z39.104-2022).
+
+\textbf{Mishari Albuhairi}: Conceptualization; Methodology (measurement
+method, audit protocol; \cref{sec:method}, \cref{app:method,app:protocol});
+Investigation (pilot audit; literature on the footprint, its measurement and
+hosting, \cref{sec:lit-footprint,sec:lit-measure,sec:lit-idle,sec:lit-efwa});
+Software (website, \COtwo{} calculator, cloud deployment); Data curation
+(\cref{app:data}); Writing, original draft (\cref{sec:intro,sec:problem,sec:lit,sec:method,sec:findings});
+Project administration.
+
+\textbf{Anas Alhamdan}: Conceptualization; Methodology (decision-support
+design, \cref{app:evaluator}); Investigation (literature on guidelines, AI,
+decision models and digital inclusion, \cref{sec:lit-guidance,sec:lit-ai,sec:lit-inclusion});
+Software (adviser decision tree and fix library); Visualization
+(\cref{fig:flow}); Writing, original draft (\cref{sec:objectives,sec:recs,sec:conclusion},
+\cref{app:toolkit,app:fixes}).
+
+Both authors contributed to Writing, review and editing, and approved the
+final version. The other members of the Future~17 team contributed to the
+joint project presentation and are acknowledged below.
+
+\section*{Acknowledgements}
+We thank our Future~17 teammates Dalia Maeroff, Karabo Phenya, Kelly Jessica
+Hirwa, Metehan \c{C}al{\i}\c{s}kan, Nefise Nur Y{\i}ld{\i}z and Shahd
+Alqurashi; our mentors Ulviyya Mirzayeva and Lucy Tawidian; and Shane Herath
+of the Eco-Friendly Web Alliance for his guidance.
+
+\section*{Use of AI tools}
+AI assistants were used to help search for and check sources, to draft and
+format text, and to write code for the website and the audit script. All sources were opened and verified by the authors, and the
+authors take full responsibility for the content.
+
+% ============================= REFERENCES ===================================
+\printbibliography[title={References}]
+
+% ============================== APPENDICES ==================================
+\clearpage
+
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\titleformat{\section}{\normalfont\large\bfseries\color{f17navy}}{Appendix \thesection}{0.6em}{}
+
+% ---------------------------------------------------------------------------
+\section{Project brief and SDG mapping}
+\label{app:brief}
+
+\textbf{Brief.} Websites consume energy and add to carbon emissions. The
+project explores how sustainable web design can be adapted and scaled
+globally, taking into account cultural, infrastructural and economic contexts,
+and designs practical solutions, awareness campaigns and toolkits that
+encourage adoption by developers, businesses and institutions.
+
+\textbf{Expected outcomes.} Greater awareness of sustainable website
+practices; a toolkit with practical global design guidelines; scalable
+recommendations for low-carbon websites.
+
+\textbf{Deliverables.} (1) This research report; (2) a toolkit with
+step-by-step practices (\cref{app:toolkit,app:fixes}); (3) an awareness
+campaign and prototype (\cref{sec:prototype,app:evaluator}).
+
+\begin{table}[h]
+  \centering\small
+  \caption{How the project contributes to the Sustainable Development Goals.}
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+    \toprule
+    \textbf{SDG} & \textbf{Contribution} \\
+    \midrule
+    9 Industry, innovation, infrastructure & Efficient, right-sized digital infrastructure; open measurement tools \\
+    12 Responsible consumption & Less data, energy and hardware per page view; page-weight budgets \\
+    13 Climate action & Lower emissions from websites; awareness; quarterly monitoring \\
+    17 Partnerships & A team in seven countries, six university websites audited, EFWA and Future~17 working together \\
+    14 Life below water (brief) & Lower \COtwo{} emissions reduce ocean acidification \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Toolkit checklist by role}
+\label{app:toolkit}
+
+\noindent\textbf{Step 1: Measure (everyone, once, then quarterly)}
+\begin{itemize}
+  \item[$\square$] Audit the home page and the ten most visited pages (\cref{app:protocol}); record MB, requests and g\,\COtwoe{} per view.
+  \item[$\square$] Check hosting with the Green Web Foundation dataset.
+  \item[$\square$] Request EFWA's free audit \cite{efwaaudit} and compare.
+  \item[$\square$] Set a target: every page under 0.35\,g, home page under 1\,g; optional budget of 1.5~MB.
+\end{itemize}
+
+\noindent\textbf{Step 2: Act}
+\begin{itemize}
+  \item[$\square$] \emph{Content editors}: resize images to display size; export as WebP/AVIF; remove decorative video or make it click-to-play; prefer text to images of text.
+  \item[$\square$] \emph{Developers}: lazy-load below-the-fold media; remove unused JavaScript, CSS and third-party tags; limit web fonts to one or two subsets or use system fonts; set cache headers; serve compressed text (Brotli/gzip).
+  \item[$\square$] \emph{IT and hosting}: move to verified green hosting or a low-carbon cloud region; right-size instances; enable scale to zero for low-traffic sites and APIs; schedule shutdown of development and test environments outside working hours; remove servers with no traffic.
+  \item[$\square$] \emph{Management}: adopt a page-weight budget in procurement and design briefs; assign an owner for quarterly audits.
+\end{itemize}
+
+\noindent\textbf{Step 3: Inspire}
+\begin{itemize}
+  \item[$\square$] Re-test and publish before-and-after results with the method used.
+  \item[$\square$] Apply for EFWA accreditation; take responsibility for remaining emissions only after reductions.
+  \item[$\square$] Share results with peer institutions; make claims only with published evidence.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Fix library}
+\label{app:fixes}
+
+Impact describes the likely reduction in data transfer or idle energy for a
+typical site; effort describes the skills and time needed. Ratings are the
+authors' qualitative judgement from the cited sources and are to be checked
+against the pilot audit. The pilot confirms F01 and F02 as the highest-impact
+fixes, with estimated savings of up to 89\% and 80\% of a home page
+(\cref{tab:quickwins}); F04 and F05 matter most where images are already
+light, as at King Saud University.
+
+\begin{longtable}{@{}p{0.05\linewidth}p{0.29\linewidth}p{0.12\linewidth}p{0.08\linewidth}p{0.10\linewidth}p{0.22\linewidth}@{}}
+  \toprule
+  \textbf{ID} & \textbf{Fix} & \textbf{Segment} & \textbf{Effort} & \textbf{Impact} & \textbf{Evidence} \\
+  \midrule\endhead
+  F01 & Resize and compress images; WebP/AVIF & Transfer & Low & High & \cite{wholegrain2019,unilever2023,wsg2026} \\
+  F02 & Click-to-play video; no auto-play & Transfer & Low & High & \cite{unilever2023,wholegrainunilever} \\
+  F03 & Lazy-load images, iframes and embeds & Transfer & Low & Med.--High & \cite{wsg2026} \\
+  F04 & Remove unused scripts and third-party tags & Transfer, device & Med. & Medium & \cite{wholegrain2019,klinchova2025} \\
+  F05 & Fewer web fonts; subsets or system fonts & Transfer & Low & Low--Med. & \cite{wholegrain2019,klinchova2025} \\
+  F06 & Remove unnecessary animations & Device & Low & Low & \cite{klinchova2025} \\
+  F07 & Cache headers and a CDN & Transfer & Med. & Medium & \cite{wsg2026,efwaprocess} \\
+  F08 & Text compression (Brotli/gzip) & Transfer & Low & Low--Med. & \cite{wsg2026} \\
+  F09 & Page-weight budget (e.g.\ 1.5~MB) & All & Low & Sustains gains & \cite{unilever2023} \\
+  F10 & Verified green hosting or low-carbon region & Data centre & Med. & High & \cite{adams2019,efwaaccreditation} \\
+  F11 & Right-size instances to actual load & Idle & Med. & Medium & \cite{adams2019,koomey2015} \\
+  F12 & Scale to zero for low-traffic sites and APIs & Idle & Med. & High\textsuperscript{*} & \cite{gsfscale,sun2026} \\
+  F13 & Shut down dev/test environments out of hours & Idle & Low & Medium & \cite{gsfscale} \\
+  F14 & Decommission servers with no traffic & Idle & Low & High\textsuperscript{*} & \cite{koomey2015,leap2020} \\
+  F15 & Quarterly re-audit and accreditation & All & Low & Sustains gains & \cite{efwaaccreditation} \\
+  F16 & Dark theme option on OLED screens & Device & Low & Low & \cite{unilever2023} \\
+  \bottomrule
+  \multicolumn{6}{@{}l}{\footnotesize\textsuperscript{*}Where the site or server has little or no traffic.}
+\end{longtable}
+
+% ---------------------------------------------------------------------------
+\section{Estimation method}
+\label{app:method}
+
+Following SWDM~v4 \cite{swdm4} as implemented in CO2.js \cite{co2js}, the
+emissions of one page view are
+\begin{equation}
+  C_{\text{view}} = DT \times \sum_{s\in\{\text{dc},\,\text{net},\,\text{dev}\}}
+     \left(E^{\text{op}}_{s}\, I_{s} + E^{\text{emb}}_{s}\, I_{\text{glob}}\right),
+  \label{eq:swdm}
+\end{equation}
+where $DT$ is data transferred in GB, $E_s$ are the energy intensities in
+kWh/GB (\cref{tab:constants}), $I_s$ is the grid carbon intensity used for
+the operational energy of each segment, and $I_{\text{glob}} =
+494$~g\,\COtwoe/kWh is the global average. With every intensity at the global
+average,
+\begin{equation}
+  C_{\text{view}} \approx DT\,[\text{GB}] \times 0.300 \times 494
+  \approx 148\,\text{g per GB} \approx 0.15\,\text{g per MB}.
+\end{equation}
+A 2.4~MB page therefore emits about 0.36\,g, matching the Website Carbon
+average \cite{websitecarbon} and the E/F boundary in \cref{tab:ratings}; EFWA's
+0.35\,g limit corresponds to about 2.4~MB under these defaults. Energy per MB
+is about 0.3~Wh. EFWA's own calculation also adjusts for caching by returning
+visitors and adds 10\% for non-green hosting \cite{efwaprocess}, so its
+results will differ somewhat from \cref{eq:swdm}.
+
+\begin{table}[h]
+  \centering\small
+  \caption{SWDM v4 energy intensities (kWh/GB) \cite{swdm4}.}
+  \label{tab:constants}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Segment} & \textbf{Operational} & \textbf{Embodied} & \textbf{Total} \\
+    \midrule
+    Data centres & 0.055 & 0.012 & 0.067 \\
+    Networks     & 0.059 & 0.013 & 0.072 \\
+    User devices & 0.080 & 0.081 & 0.161 \\
+    \midrule
+    All          & 0.194 & 0.106 & 0.300 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering\small
+  \caption{Digital carbon ratings for web pages \cite{swdratings}, with EFWA limits \cite{efwaaccreditation}.}
+  \label{tab:ratings}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Rating} & \textbf{g\,\COtwoe{} per view} & \textbf{Approx.\ transfer} \\
+    \midrule
+    A+ & $\le$ 0.040 & 272 KB \\
+    A  & $\le$ 0.079 & 531 KB \\
+    B  & $\le$ 0.145 & 976 KB \\
+    C  & $\le$ 0.209 & 1,410 KB \\
+    D  & $\le$ 0.278 & 1,875 KB \\
+    E  & $\le$ 0.359 & 2,420 KB \\
+    F  & $\ge$ 0.360 & $>$ 2,420 KB \\
+    \midrule
+    EFWA page limit & $<$ 0.35 & $\approx$ 2.4 MB \\
+    EFWA home-page limit & $<$ 1.0 & $\approx$ 6.7 MB \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Assumptions and limits.} Bytes are a proxy for energy; server-side
+processing and idle capacity are not captured; segment intensities are global
+averages \cite{debugbear2023}. Results are reported as estimates with these
+inputs stated.
+
+% ---------------------------------------------------------------------------
+\section{Audit protocol}
+\label{app:protocol}
+
+\begin{enumerate}
+  \item \textbf{Sample.} Home page plus up to ten most visited pages per
+        university (from the institution's analytics where available,
+        otherwise main navigation pages). The December 2026 pilot covered
+        home pages only.
+  \item \textbf{Capture.} Lighthouse through the PageSpeed Insights API
+        \cite{psi}, mobile emulation, empty cache, three runs per page with
+        the median reported; record total transfer size, number of
+        requests, bytes by resource type and Lighthouse's estimated savings
+        per audit. Wait between runs, since the service may reuse a recent
+        result. If a site does not answer over HTTPS, measure it over HTTP.
+  \item \textbf{Estimate.} CO2.js with SWDM~v4 and the global grid
+        intensity (494~g/kWh); green-hosting flag from the Green Web
+        Foundation dataset.
+  \item \textbf{Cross-check.} Website Carbon Calculator \cite{websitecarbon};
+        EFWA free audit where available \cite{efwaaudit}. Not yet done in
+        the December 2026 pilot.
+  \item \textbf{Report.} Per page and median per site, against EFWA limits
+        and ratings (\cref{tab:ratings}); share findings with the institution.
+  \item \textbf{Act and re-test.} The institution applies quick wins
+        (F01--F03) and re-measures with identical settings.
+  \item \textbf{Monitor.} Repeat quarterly, matching EFWA's cycle
+        \cite{efwaaccreditation}.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Decision-support design and its footprint}
+\label{app:evaluator}
+
+\textbf{Principle.} Measurement is deterministic and reproducible; the model
+only decides among options that humans have written and reviewed; nothing is
+generated. This removes the risk of invented advice and keeps the adviser's
+footprint small.
+
+\textbf{Nodes of the tree.} Each node is a \emph{choice} question whose
+options carry short descriptions; Jev maps the user's free-text answer to the
+most likely option \cite{jevapi}.
+\begin{enumerate}
+  \item \emph{Who maintains the site?} content team only $\cdot$ in-house
+        developers $\cdot$ external agency $\cdot$ hosted platform or CMS.
+  \item \emph{Where is it hosted?} (skipped if the green-hosting check is
+        positive) university servers $\cdot$ shared hosting $\cdot$ public
+        cloud $\cdot$ do not know.
+  \item \emph{How does traffic vary?} steady $\cdot$ working hours or term
+        time $\cdot$ event peaks $\cdot$ very low.
+  \item \emph{Do test or staging copies run all the time?} always running
+        $\cdot$ switched off when unused, or none $\cdot$ do not know.
+\end{enumerate}
+Candidate fixes are the page fixes with a measured issue, plus the hosting and
+idle-infrastructure fixes (F10 is dropped when hosting is verified green, F13
+when test copies are switched off). For each candidate, a \emph{noul} question
+asks whether it applies given the audit facts and answers, and a \emph{score}
+question places it on a three-level priority rubric. All questions about the
+same state are sent in one request, so the state is read once \cite{jevdocs}.
+Fixes with a probability of at least 0.5 are ranked by probability, impact
+weight, priority and measured savings. If the decision model is unavailable,
+the plan falls back to the measured issues only.
+
+\textbf{The complete tree.} \Cref{fig:tree} shows every question and every
+option. The questions are always asked in the same order; an answer does not
+change which question comes next, except that Q2 is skipped when hosting is
+verified green. Answers change which fixes are candidates, who each fix is
+addressed to, and the context Jev uses to decide. There are
+$4\times4\times4\times3 = 192$ possible answer paths, or $4\times4\times3 = 48$
+when Q2 is skipped; \cref{tab:treeeffects} gives the effect of every option,
+which covers all of them.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+      font=\footnotesize,
+      every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+      q/.style={draw=f17navy, fill=f17navy!8, rounded corners=2pt, align=center,
+                text width=8.8cm, inner sep=4pt, minimum height=7mm},
+      o/.style={draw=black!45, rounded corners=2pt, align=center,
+                text width=3.2cm, inner sep=3pt, minimum height=8.5mm},
+      e/.style={draw=f17navy, line width=0.9pt, rounded corners=2pt, align=center,
+                text width=11cm, inner sep=4pt},
+      arr/.style={-{Stealth[length=1.7mm]}, f17navy},
+      ln/.style={f17navy!60},
+      loop/.style={-{Stealth[length=1.4mm]}, black!50, dashed}]
+    % audit
+    \node[e] (start) at (0,0) {\textbf{Audit} (deterministic): page facts, measured issues, green-hosting check};
+    % Q1
+    \node[q] (q1) at (0,-1.35) {\textbf{Q1.} Who looks after the website day to day? \quad{\scriptsize Jev \emph{choice}}};
+    \foreach \x/\n/\t in {-5.7/a/Content team only, -1.9/b/In-house developers or IT, 1.9/c/External agency, 5.7/d/Hosted platform or central CMS}
+      \node[o] (q1\n) at (\x,-2.65) {\t};
+    % Q2
+    \node[q] (q2) at (0,-4.25) {\textbf{Q2.} Where is the website hosted? \quad{\scriptsize Jev \emph{choice}}};
+    \foreach \x/\n/\t in {-5.7/a/Our own servers, -1.9/b/Shared hosting company, 1.9/c/Public cloud, 5.7/d/Don't know}
+      \node[o] (q2\n) at (\x,-5.55) {\t};
+    % Q3
+    \node[q] (q3) at (0,-7.15) {\textbf{Q3.} How does the number of visitors vary? \quad{\scriptsize Jev \emph{choice}}};
+    \foreach \x/\n/\t in {-5.7/a/Steady all the time, -1.9/b/Working hours or term time, 1.9/c/Peaks around events, 5.7/d/Very few visitors}
+      \node[o] (q3\n) at (\x,-8.45) {\t};
+    % Q4
+    \node[q] (q4) at (0,-10.05) {\textbf{Q4.} Do test or staging copies run all the time? \quad{\scriptsize Jev \emph{choice}}};
+    \foreach \x/\n/\t in {-3.8/a/{Yes, always running}, 0/b/{Switched off when unused, or none}, 3.8/c/Don't know}
+      \node[o] (q4\n) at (\x,-11.35) {\t};
+    % plan
+    \node[e] (plan) at (0,-13.05) {\textbf{Fix plan}: one Jev request asks, for each candidate fix,\\
+      \emph{noul} (does it apply?) and \emph{score} (priority). Fixes with
+      \mbox{$p\geq0.5$} are ranked; F15 is always included.};
+    % junctions
+    \coordinate (j1) at (0,-3.45); \coordinate (j2) at (0,-6.35);
+    \coordinate (j3) at (0,-9.25); \coordinate (j4) at (0,-12.15);
+    \draw[arr] (start) -- (q1);
+    \foreach \n in {a,b,c,d} {
+      \draw[ln] (q1.south) -- (q1\n.north); \draw[ln] (q1\n.south) -- (j1);
+      \draw[ln] (q2.south) -- (q2\n.north); \draw[ln] (q2\n.south) -- (j2);
+      \draw[ln] (q3.south) -- (q3\n.north); \draw[ln] (q3\n.south) -- (j3);
+    }
+    \foreach \n in {a,b,c} { \draw[ln] (q4.south) -- (q4\n.north); \draw[ln] (q4\n.south) -- (j4); }
+    \draw[arr] (j1) -- (q2); \draw[arr] (j2) -- (q3); \draw[arr] (j3) -- (q4); \draw[arr] (j4) -- (plan);
+    % skip Q2 when green
+    \draw[arr, dashed] (j1) -- (7.6,-3.45) -- (7.6,-7.15) -- (q3.east);
+    \node[font=\scriptsize, align=right, anchor=east] at (7.5,-4.25) {verified green:\\skip Q2};
+    % clarifying loops
+    \foreach \k in {1,2,3,4}
+      \draw[loop] ([yshift=1.2mm]q\k.west) to[out=180, in=180, looseness=4] ([yshift=-1.2mm]q\k.west);
+    \node[font=\scriptsize, align=right, anchor=east] at (-5.0,-1.35) {confidence $<0.6$:\\clarifying question};
+  \end{tikzpicture}
+  \caption{The complete decision tree of the adviser. Each answer in free text is
+  matched by Jev to one option, or chosen directly with a button; below 0.6
+  confidence the adviser asks a clarifying question (dashed loop). Answers do
+  not change the order of the questions; they change the candidate fixes and
+  the context of the final decision (\cref{tab:treeeffects}).}
+  \label{fig:tree}
+\end{figure}
+
+\begin{table}[ht]
+  \centering\small
+  \caption{Effect of each answer on the fix plan.}
+  \label{tab:treeeffects}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Question} & \textbf{Option} & \textbf{Effect on the plan} \\
+    \midrule
+    Q1 maintainer & Content team only & Technical fixes say ``you may need outside help''. \\
+                  & In-house developers or IT & Fixes are addressed to the roles in the library. \\
+                  & External agency & Technical fixes say ``ask your agency or supplier''. \\
+                  & Hosted platform or central CMS & Technical fixes say ``ask your platform or CMS provider''. \\
+    \midrule
+    Q2 hosting    & (verified green) & Q2 skipped; F10 (green hosting) removed from the candidates. \\
+                  & Own servers, shared hosting, public cloud or don't know & F10 stays a candidate; the answer is context for Jev's decisions on F10, F11, F12 and F14. \\
+    \midrule
+    Q3 traffic    & Steady all the time & Context: scale to zero (F12) is unlikely to apply. \\
+                  & Working hours or term time & Context: favours scheduled shutdown and right-sizing (F11, F12). \\
+                  & Peaks around events & Context: favours scale to zero and right-sizing (F11, F12). \\
+                  & Very few visitors & Context: favours scale to zero and switching off unused servers (F12, F14). \\
+    \midrule
+    Q4 test copies & Yes, always running & F13 (shut down test copies) stays a candidate. \\
+                   & Switched off when unused, or none & F13 removed from the candidates. \\
+                   & Don't know & F13 stays a candidate. \\
+    \midrule
+    All paths     & & Page fixes with a measured issue (F01--F09, F16) are candidates; each candidate is kept if Jev gives $p \ge 0.5$ that it applies; F15 (quarterly re-audit) is always kept. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Confidence policy.} If the top option's confidence is below a
+threshold (0.6, to be tuned on more sessions), the adviser asks a
+follow-up question instead of choosing. Calibrated probabilities make this
+kind of selective answering possible \cite{deusser2026}.
+
+\textbf{Example request} to \texttt{POST https://openrouter.ai/api/alpha/decisions}
+\cite{openrouterdecisions} (simplified):
+\begin{lstlisting}[language=json]
+{ "model": "typesafe/jev-1.14",
+  "state": { "audit": { "transfer_mb": 4.1, "requests": 92, "images_mb": 2.6,
+                        "video_autoplay": true, "green_hosting": false },
+             "answers": { "hosting": "our IT department runs it on servers in the basement" } },
+  "questions": {
+    "hosting": { "type": "choice",
+      "instructions": "Where is the website hosted?",
+      "criteria": { "on_premise": "Servers owned and run by the institution",
+                    "shared": "A shared web-hosting plan from a hosting company",
+                    "cloud": "A public cloud provider such as AWS, Azure or Google Cloud",
+                    "unknown": "The user does not know" } },
+    "fix_F02_applies": { "type": "noul",
+      "instructions": "Would replacing auto-playing video with click-to-play reduce this page's data transfer?" } } }
+\end{lstlisting}
+In a test on 11 December 2026 the response was \texttt{"choice":
+"on\_premise"} with probability and confidence 1.0, and a probability of
+0.83 for \texttt{fix\_F02\_applies}; the request used 504 input tokens and
+cost US\$0.00002. Output tokens are not billed \cite{jevdocs}. OpenRouter's
+chat endpoint also offers a ``Jev Router'', but it uses Jev to pick a
+generative model that then writes the answer, so it is not used here.
+
+\textbf{Footprint accounting.} For each session the prototype records input
+tokens, the number of Jev requests, and the page's own transfer, and shows
+the estimated \COtwo{} of transfer on the live meter. Because TypeSafe does
+not publish energy per request, the meter displays the token count for the
+adviser and states that its energy is not disclosed. For comparison, a
+generative assistant answering five prompts would use about 1.2~Wh
+\cite{elsworth2025}, equal to the energy of transferring about 4~MB under
+SWDM~v4. Measured on the deployed site, a complete session (four answers and
+one plan) used about 3,800 input tokens and cost about US\$0.0002.
+
+\textbf{Alternatives considered.} (a) A generative LLM: most flexible, but
+it uses more energy per query, its output is hard to reproduce and it can
+invent fixes \cite{luccioni2024}. (b) Open JEPA-style encoders
+\cite{assran2023,chen2026vljepa}: open and non-generative, but not trained on
+web pages and would need labelled data; a candidate for future work. (c) Rules
+only: cheapest, but cannot interpret free-text answers.
+
+% ---------------------------------------------------------------------------
+\section{Pilot audit data}
+\label{app:data}
+
+Home pages measured on 11 December 2026 (median of three PageSpeed Insights
+runs, mobile, empty cache; the runs were identical). Bytes by resource type in
+MB as transferred; ``Perf.''\ is the Lighthouse performance score and LCP the
+time to the largest content element on emulated mobile. Raw results are in
+\texttt{research/data/pilot-2026-12.json}; the script is
+\texttt{scripts/pilot-audit.mjs} in the website repository \cite{rightsize}. A two-page PDF report for each university, produced by
+the website's report feature from these measurements, can be viewed and
+downloaded at \url{https://right-size.cloud.run/universities}
+\cite{rightsizeresults}.
+
+\begin{table}[h]
+  \centering\small
+  \caption{Pilot audit: bytes by resource type and performance.}
+  \label{tab:pilotdata}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    \textbf{University} & \textbf{Total} & \textbf{Images} & \textbf{Video} & \textbf{Scripts} & \textbf{Fonts} & \textbf{CSS} & \textbf{Perf.} & \textbf{LCP (s)} \\
+    \midrule
+    King Saud            &  1.07 &  0.12 &  0.00 & 0.55 & 0.30 & 0.04 & 0.64 &  8.5 \\
+    Baku State           & 37.89 & 36.76 &  0.00 & 0.41 & 0.57 & 0.14 & 0.76 &  4.1 \\
+    Arizona State        &  8.30 &  3.47 &  2.45 & 2.20 & 0.00 & 0.11 & 0.76 &  2.4 \\
+    Istanbul Technical   & 12.79 & 11.56 &  0.00 & 0.98 & 0.12 & 0.08 & 0.36 & 37.6 \\
+    Stellenbosch         & 16.90 &  1.99 & 13.52 & 0.83 & 0.33 & 0.11 & 0.54 &  4.0 \\
+    American U.\ Sharjah &  6.13 &  3.02 &  0.00 & 2.08 & 0.92 & 0.07 & 0.27 & 11.9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering\small
+  \caption{Pilot audit: measured address and Lighthouse's estimated savings
+  (MB) for the fixes it can detect.}
+  \label{tab:pilotsavings}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    \textbf{University} & \textbf{Address measured} & \textbf{F01} & \textbf{F04} & \textbf{F07} & \textbf{F08} \\
+    \midrule
+    King Saud            & \url{https://ksu.edu.sa/}     &  0.01 & 0.18 &  0.00 & 0.06 \\
+    Baku State           & \url{http://bsu.edu.az/}      & 33.75 & 0.19 & 37.54 & 0.12 \\
+    Arizona State        & \url{https://www.asu.edu/}    &  0.19 & 0.87 &  0.56 & 0.09 \\
+    Istanbul Technical   & \url{https://www.itu.edu.tr/} &  9.43 & 0.42 &  4.87 & 0.11 \\
+    Stellenbosch         & \url{https://www.su.ac.za/en} &  1.02 & 0.36 &  1.56 & 0.13 \\
+    American U.\ Sharjah & \url{https://www.aus.edu/}    &  0.64 & 0.97 &  0.76 & 0.04 \\
+    \bottomrule
+  \end{tabular}\\[3pt]
+  \parbox{\linewidth}{\footnotesize F07 (caching) savings apply to returning
+  visitors only and overlap with F01, so the columns must not be added.
+  Green hosting: Arizona State, Stellenbosch and Sharjah were reported green
+  via Cloudflare; the others could not be verified.}
+\end{table}
+
+\end{document}

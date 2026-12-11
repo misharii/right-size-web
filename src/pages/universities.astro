@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import data from '../data/universities.json';
+
+const unis = data.universities;
+const mb = (b: number) => (b / 1e6).toFixed(2);
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const date = new Date(data.measuredAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const totalBefore = unis.reduce((s, u) => s + u.transferBytes, 0);
+const totalAfter = unis.reduce((s, u) => s + u.afterBytes, 0);
+const sorted = [...unis.map((u) => u.transferBytes)].sort((a, b) => a - b);
+const median = (sorted[2] + sorted[3]) / 2;
+---
+<Base title="Our universities" description="Pilot audit of the home pages of the project team's universities: size, emissions, rating and a downloadable report for each.">
+  <h1>Our universities</h1>
+  <p class="lead">
+    We measured the home pages of the team's universities in six countries on {date}, using the same method as the
+    calculator. Five of the six are rated F.
+  </p>
+
+  <div class="cards">
+    <div class="card"><div class="stat">{(median / 1e6).toFixed(1)}&nbsp;MB</div><p>median home page, about four times the median web page.</p></div>
+    <div class="card"><div class="stat">88%</div><p>of all bytes are images and video, which content editors can fix without a developer.</p></div>
+    <div class="card"><div class="stat">−{Math.round(100 * (1 - totalAfter / totalBefore))}%</div><p>combined weight after two quick wins; every home page would then be under EFWA's 1&nbsp;g limit.</p></div>
+  </div>
+
+  <h2>Results</h2>
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>University</th>
+          <th class="num">Size</th>
+          <th class="num">Images</th>
+          <th class="num">Video</th>
+          <th class="num">g CO<sub>2</sub>e / view</th>
+          <th>Rating</th>
+          <th>Under 1&nbsp;g</th>
+          <th class="num">After quick wins</th>
+          <th>Report</th>
+        </tr>
+      </thead>
+      <tbody>
+        {unis.map((u) => (
+          <tr>
+            <td><a href={u.site} rel="noopener">{u.name}</a><br /><span class="small">{u.country}</span></td>
+            <td class="num">{mb(u.transferBytes)}&nbsp;MB</td>
+            <td class="num">{pct(u.imagesShare)}</td>
+            <td class="num">{pct(u.videoShare)}</td>
+            <td class="num">{u.grams.toFixed(3)}</td>
+            <td><span class="grade" style="font-size:1rem;min-width:2rem">{u.rating}</span></td>
+            <td>{u.underHomeLimit ? <span class="ok">Yes</span> : <span class="bad">No</span>}</td>
+            <td class="num">{mb(u.afterBytes)}&nbsp;MB<br /><span class="small">{u.afterGrams.toFixed(3)} g</span></td>
+            <td>
+              <a href={`/reports/${u.slug}.pdf`} target="_blank" rel="noopener">View</a> ·
+              <a href={`/reports/${u.slug}.pdf`} download>Download</a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="small">
+    Home pages only; Lighthouse 13.7 through PageSpeed Insights (mobile, empty cache), Sustainable Web Design Model v4
+    via CO2.js at the global grid average. "After quick wins" applies Lighthouse's estimated image savings (F01) and
+    makes video click-to-play (F02); these are estimates, not re-tests. Arizona State, Stellenbosch and Sharjah are
+    reported as green hosting through Cloudflare, which says nothing about their origin servers. Pages change: measure
+    any of them again with the <a href="/calculator">calculator</a>.
+  </p>
+
+  <h2>Read more</h2>
+  <p>
+    The full analysis is in the research paper,
+    <a href="/paper/right-sizing-the-web.pdf">Right-Sizing the Web</a> (PDF), Section 6.1 and Appendix G.
+    Universities can get a ranked fix plan that also covers hosting and idle servers from the <a href="/adviser">adviser</a>.
+  </p>
+</Base>
