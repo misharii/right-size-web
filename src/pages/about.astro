@@ -1,5 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import self from '../data/self-audit.json';
+
+const kb = (b: number) => `${(b / 1024).toFixed(1)} KB`;
+const date = new Date(self.measuredAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const allHundred = self.pages.every((p) => Object.values(p.scores).every((v) => v === 100));
+const allAplus = self.pages.every((p) => p.rating === 'A+');
+const heaviest = Math.max(...self.pages.map((p) => p.transferBytes));
+const maxGrams = Math.max(...self.pages.map((p) => p.grams));
 ---
 <Base title="About" description="Right-Size is a Future 17 Challenge project with the Eco-Friendly Web Alliance on globalising website sustainability practices.">
   <h1>About Right-Size</h1>
@@ -39,6 +47,67 @@ import Base from '../layouts/Base.astro';
     <li><strong>SDG 12</strong> Responsible consumption: less data, energy and hardware per page view</li>
     <li><strong>SDG 13</strong> Climate action: lower and visible website emissions</li>
     <li><strong>SDG 17</strong> Partnerships: universities in six countries, a UK partner (EFWA) and Future&nbsp;17</li>
+  </ul>
+
+  <h2>How this site is built</h2>
+  <p>
+    A site about lighter websites should be light itself. We measured every page of Right-Size on {date} with the same
+    method the calculator uses (Lighthouse {self.lighthouseVersion}, mobile, first visit).
+  </p>
+  <div class="scroll"><table>
+    <thead><tr><th>Page</th><th class="num">Size</th><th class="num">g CO<sub>2</sub>e / view</th><th>Rating</th><th class="num">Performance</th><th class="num">Accessibility</th><th class="num">Best practices</th><th class="num">SEO</th></tr></thead>
+    <tbody>
+      {self.pages.map((p) => (
+        <tr>
+          <td><a href={p.path}>{p.path}</a></td>
+          <td class="num">{kb(p.transferBytes)}</td>
+          <td class="num">{p.grams.toFixed(4)}</td>
+          <td>{p.rating}</td>
+          <td class="num">{p.scores.performance}</td>
+          <td class="num">{p.scores.accessibility}</td>
+          <td class="num">{p.scores['best-practices']}</td>
+          <td class="num">{p.scores.seo}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+  <p class="small">
+    The heaviest page is {kb(heaviest)}, under 2% of the 2.4 MB median web page, and emits at most {maxGrams.toFixed(4)} g per view,
+    about a hundredth of EFWA's 0.35 g page limit. Re-run the test yourself on
+    <a href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fright-size.cloud.run%2F" rel="noopener">PageSpeed Insights</a>
+    or with our <a href="/calculator?url=right-size.cloud.run&mode=site">calculator in site mode</a>.
+  </p>
+
+  <h3>Infrastructure choices</h3>
+  <ul>
+    <li><strong>Cloud provider:</strong> Google Cloud, which the Green Web Foundation lists as a verified green host.</li>
+    <li><strong>Region:</strong> <code>europe-north1</code> in Hamina, Finland. In 2025 it ran on 98% carbon-free energy, on a grid of about
+      30 g CO<sub>2</sub>e/kWh, against a global average of about 494 g/kWh
+      (<a href="https://github.com/GoogleCloudPlatform/region-carbon-info" rel="noopener">Google region carbon data</a>).</li>
+    <li><strong>Scale to zero:</strong> Cloud Run with a minimum of 0 and a maximum of 2 instances (1 vCPU, 512 MiB). CPU is allocated only
+      while a request is served, so nothing runs when nobody visits.</li>
+    <li><strong>Static first:</strong> every page is pre-built HTML. The server only works for the two tasks that need it: measuring a site
+      and running the adviser.</li>
+    <li><strong>No browser farm:</strong> measurements run on Google's PageSpeed Insights service, which already runs Lighthouse, so we
+      host no headless browser of our own.</li>
+    <li><strong>A decision model, not a chatbot:</strong> the adviser uses Jev through OpenRouter to choose among written options. It generates
+      no text, and a whole session uses about 3,800 input tokens.</li>
+    <li><strong>Lean pages:</strong> system fonts, no web fonts, no images except a 146-byte icon, no cookies, no analytics, no trackers.</li>
+    <li><strong>A budget that cannot drift:</strong> every change is checked by continuous integration, which fails if any page with its CSS and
+      JavaScript is over 272 KB (rating A+). Deploys use short-lived credentials (Workload Identity Federation), with no stored keys.</li>
+  </ul>
+
+  <h3>Badges and certificates</h3>
+  <p>We only show what can be checked.</p>
+  <ul class="badges">
+    <li><span class="badge ok-b">Verified</span> <strong>Green hosting</strong>: Green Web Foundation
+      (<a href="https://www.thegreenwebfoundation.org/green-web-check/?url=right-size.cloud.run" rel="noopener">check it</a>).</li>
+    {allAplus && <li><span class="badge ok-b">A+</span> <strong>Digital carbon rating</strong> on every page, using the
+      <a href="https://sustainablewebdesign.org/digital-carbon-ratings/" rel="noopener">Sustainable Web Design rating scale</a>. Self-measured; the scale has no certifying body.</li>}
+    {allHundred && <li><span class="badge ok-b">100</span> <strong>Lighthouse</strong>: performance, accessibility, best practices and SEO on
+      every page, {date}. Automated checks; a perfect accessibility score does not replace testing with people.</li>}
+    <li><span class="badge">Not yet</span> <strong>EFWA Carbon-Conscious Website Accreditation</strong>: our pages measure far under
+      EFWA's limits, but accreditation is EFWA's decision after its own audit, so we do not claim it.</li>
   </ul>
 
   <h2>Open source</h2>

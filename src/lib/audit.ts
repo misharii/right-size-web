@@ -10,6 +10,13 @@ export interface Issue {
   savingsBytes: number;
 }
 
+/** A large image or video on the page, for the report's "biggest media" list. */
+export interface MediaItem {
+  url: string;
+  type: string;
+  bytes: number;
+}
+
 export interface PageFacts {
   url: string;
   finalUrl: string;
@@ -26,6 +33,10 @@ export interface PageFacts {
   greenHostedBy: string | null;
   lighthouseVersion: string;
   measuredAt: string;
+  /** Lighthouse's final screenshot of the page (a small data: URL), if any. */
+  screenshot: string | null;
+  /** The largest images and videos, heaviest first. */
+  largestMedia: MediaItem[];
 }
 
 export interface AuditResult {
@@ -154,6 +165,18 @@ export async function auditPage(input: string, apiKey?: string): Promise<AuditRe
     bytesByType[t] = (bytesByType[t] ?? 0) + (Number(r.transferSize) || 0);
   }
   const transferBytes = Number(audits['total-byte-weight']?.numericValue) || items.reduce((s, r) => s + (Number(r.transferSize) || 0), 0);
+  // Videos often arrive in several range requests: add them up per file.
+  const media = new Map<string, MediaItem>();
+  for (const r of items) {
+    if ((r.resourceType !== 'Image' && r.resourceType !== 'Media') || !/^https?:/.test(String(r.url))) continue;
+    const url = String(r.url).slice(0, 2048);
+    const m = media.get(url) ?? { url, type: String(r.resourceType), bytes: 0 };
+    m.bytes += Number(r.transferSize) || 0;
+    media.set(url, m);
+  }
+  const largestMedia = [...media.values()].filter((m) => m.bytes > 0).sort((a, b) => b.bytes - a.bytes).slice(0, 5);
+  const shot = audits['final-screenshot']?.details?.data;
+  const screenshot = typeof shot === 'string' && /^data:image\/(jpeg|webp|png);base64,/.test(shot) && shot.length < 400_000 ? shot : null;
   const finalUrl = new URL(lh.finalDisplayedUrl ?? lh.finalUrl ?? url.href);
   const isHome = finalUrl.pathname.replace(/\/(en|ar|index\.\w+)?\/?$/i, '') === '';
   const grams = gramsForBytes(transferBytes, gc.green === true);
@@ -176,6 +199,8 @@ export async function auditPage(input: string, apiKey?: string): Promise<AuditRe
       greenHostedBy: gc.by,
       lighthouseVersion: String(lh.lighthouseVersion ?? ''),
       measuredAt: new Date().toISOString(),
+      screenshot,
+      largestMedia,
     },
     issues: findIssues(audits, bytesByType, transferBytes),
   };

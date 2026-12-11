@@ -3,13 +3,24 @@ import Base from '../layouts/Base.astro';
 ---
 <Base title="Calculator" description="Measure the data transfer and estimated carbon emissions of any web page, against EFWA's limits.">
   <h1>How much carbon does a page emit?</h1>
-  <p class="lead">Enter the address of any public web page. The measurement takes 15–40 seconds.</p>
+  <p class="lead">Enter the address of any public web page, or measure a whole site: we find up to 10 of its main pages and rank them.</p>
 
   <form id="audit" class="row" novalidate>
     <label for="url" class="skip">Website address</label>
     <input id="url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="e.g. www.ksu.edu.sa" required />
     <button type="submit">Measure</button>
+    <fieldset class="mode">
+      <legend class="skip">What to measure</legend>
+      <label><input type="radio" name="mode" value="page" checked> This page only <span class="small">(15–40 s)</span></label>
+      <label><input type="radio" name="mode" value="site"> Whole site, up to 10 pages <span class="small">(1–3 min)</span></label>
+    </fieldset>
+    <details class="extra" id="extra-box" hidden>
+      <summary>Add pages yourself <span class="small">(optional; some sites block automatic listing)</span></summary>
+      <label for="extra" class="small">One address per line, same site</label>
+      <textarea id="extra" rows="3" placeholder="https://www.example.edu/admissions"></textarea>
+    </details>
   </form>
+  <div id="progress" hidden></div>
   <p id="status" class="note" role="status" hidden></p>
 
   <section id="result" class="result" hidden></section>
@@ -25,14 +36,16 @@ import Base from '../layouts/Base.astro';
   <p>
     We load the page as a first-time mobile visitor using Google's Lighthouse, count every byte transferred, and
     convert bytes to emissions with the Sustainable Web Design Model v4 at the global average grid intensity.
+    In site mode we take the home page, then the pages it links to and the pages in its sitemap, shallowest first and at most
+    two per section, so the sample covers different page types. The site rating uses the mean of the pages measured.
     The rating runs from A+ (under 0.04 g) to F (over 0.36 g). The Eco-Friendly Web Alliance accredits sites whose
     pages stay under 0.35 g, with home pages under 1 g, on verified green hosting.
     These are consistent estimates for comparison, not exact measurements. <a href="/methodology">Full method</a>.
   </p>
 
   <script>
-    import { factsHtml, post, type Facts, type Issue } from '../lib/client';
-    import { printReport } from '../lib/report';
+    import { esc, factsHtml, pathOf, post, siteHtml, summarise, type Facts, type Issue, type PageResult } from '../lib/client';
+    import { printReport, printSiteReport } from '../lib/report';
 
     const form = document.getElementById('audit') as HTMLFormElement;
     const input = document.getElementById('url') as HTMLInputElement;
@@ -43,33 +56,108 @@ import Base from '../layouts/Base.astro';
     const button = form.querySelector('button')!;
     const tools = document.getElementById('report-tools')!;
     const views = document.getElementById('views') as HTMLInputElement;
+    const progress = document.getElementById('progress')!;
+    const extraBox = document.getElementById('extra-box') as HTMLDetailsElement;
+    const extra = document.getElementById('extra') as HTMLTextAreaElement;
+    const modeOf = () => (form.querySelector('input[name=mode]:checked') as HTMLInputElement).value;
+    form.addEventListener('change', () => (extraBox.hidden = modeOf() !== 'site'));
     let last: { facts: Facts; issues: Issue[] } | null = null;
+    let lastSite: PageResult[] | null = null;
     document.getElementById('report-btn')!.addEventListener('click', () => {
-      if (last) printReport({ ...last, monthlyViews: Number(views.value) || undefined });
+      const monthlyViews = Number(views.value) || undefined;
+      if (lastSite) printSiteReport({ pages: lastSite, monthlyViews });
+      else if (last) printReport({ ...last, monthlyViews });
     });
 
-    const preset = new URLSearchParams(location.search).get('url');
+    /** Site mode: list pages, then measure three at a time, showing progress. */
+    async function measureSite(url: string) {
+      status.textContent = 'Finding the main pages of the site…';
+      const d = await post<{ home: string; pages: string[]; found: number; sources: string[]; blocked: boolean }>('/api/pages', { url });
+      const home = new URL(d.home);
+      const added = extra.value.split(/\s+/).filter(Boolean).map((u) => { try { return new URL(u, home).href; } catch { return ''; } })
+        .filter((u) => u && new URL(u).hostname.replace(/^www\./, '') === home.hostname.replace(/^www\./, ''));
+      const pages = [...new Set([d.home, ...added, ...d.pages])].slice(0, 10);
+      const state = pages.map((p) => ({ url: p, text: 'waiting' }));
+      const draw = () => {
+        progress.innerHTML = `<p class="note">${d.blocked ? 'This site refused automatic listing, so only the pages you can see below are measured. Add more under “Add pages yourself”. ' : `Found ${d.found} pages${d.sources.length ? ` (${esc(d.sources.join(' and '))})` : ''}; measuring ${pages.length}. `}This takes 1–3 minutes.</p>
+          <ol class="small">${state.map((s) => `<li>${esc(pathOf(s.url))}: ${esc(s.text)}</li>`).join('')}</ol>`;
+      };
+      progress.hidden = false;
+      status.hidden = true;
+      draw();
+      const results: PageResult[] = [];
+      let next = 0;
+      const worker = async () => {
+        while (next < pages.length) {
+          const i = next++;
+          state[i].text = 'measuring…';
+          draw();
+          for (let attempt = 0; ; attempt++) {
+            try {
+              const r = await post<PageResult>('/api/audit', { url: pages[i] });
+              results.push(r);
+              state[i].text = `${r.facts.rating}, ${r.facts.grams.toFixed(3)} g`;
+              break;
+            } catch (err) {
+              const msg = (err as Error).message;
+              // The measuring service limits bursts: wait and try again, twice.
+              if (/busy/i.test(msg) && attempt < 2) {
+                state[i].text = 'service busy, retrying…';
+                draw();
+                await new Promise((r) => setTimeout(r, 20_000));
+                continue;
+              }
+              state[i].text = `not measured (${msg})`;
+              break;
+            }
+          }
+          draw();
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      if (!results.length) throw new Error('None of the pages could be measured.');
+      return results;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const preset = params.get('url');
     if (preset) input.value = preset;
+    if (params.get('mode') === 'site') {
+      (form.querySelector('input[value=site]') as HTMLInputElement).checked = true;
+      extraBox.hidden = false;
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const url = input.value.trim();
       if (!url) return input.focus();
       button.disabled = true;
-      result.hidden = next.hidden = tools.hidden = true;
+      result.hidden = next.hidden = tools.hidden = progress.hidden = true;
       status.hidden = false;
       status.textContent = 'Measuring… this usually takes 15–40 seconds.';
+      last = lastSite = null;
       try {
-        const r = await post<{ facts: Facts; issues: Issue[] }>('/api/audit', { url });
-        result.innerHTML = factsHtml(r.facts, r.issues);
+        if (modeOf() === 'site') {
+          const pages = await measureSite(url);
+          const summary = summarise(pages);
+          result.innerHTML = siteHtml(summary);
+          lastSite = summary.pages;
+          const home = pages.find((p) => p.facts.isHome) ?? summary.pages[0];
+          link.href = `/adviser?url=${encodeURIComponent(home.facts.url)}`;
+          progress.hidden = true;
+        } else {
+          const r = await post<{ facts: Facts; issues: Issue[] }>('/api/audit', { url });
+          result.innerHTML = factsHtml(r.facts, r.issues);
+          last = r;
+          link.href = `/adviser?url=${encodeURIComponent(r.facts.url)}`;
+        }
         result.hidden = false;
-        last = r;
         tools.hidden = false;
-        link.href = `/adviser?url=${encodeURIComponent(r.facts.url)}`;
         next.hidden = false;
         status.hidden = true;
-        history.replaceState(null, '', `?url=${encodeURIComponent(url)}`);
+        history.replaceState(null, '', `?url=${encodeURIComponent(url)}${modeOf() === 'site' ? '&mode=site' : ''}`);
       } catch (err) {
+        status.hidden = false;
         status.textContent = (err as Error).message;
       } finally {
         button.disabled = false;

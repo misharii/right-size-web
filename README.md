@@ -37,15 +37,23 @@ visible, then tells the owner what to fix first.
   through OpenRouter's Decisions API. It never generates text; every sentence
   comes from [`src/data/fixes.json`](src/data/fixes.json) and
   [`src/data/tree.json`](src/data/tree.json).
-- **PDF report**: after an analysis, a one-page report with the measurement,
-  the ranked fixes and their estimated savings, saved from the browser.
+- **Whole-site mode**: finds up to 10 main pages (home-page links and sitemap,
+  at most two per section), measures them and ranks them heaviest first.
+- **PDF report**: after an analysis, a report with the measurement, a
+  screenshot of each page, links to its largest images and videos, the
+  ranking, the fixes and their estimated savings, saved from the browser.
 - **Meter**: bytes, grams and adviser tokens of the current visit, on every page.
 - **Universities**: the pilot results for the team's universities, with a
   report for each.
 
-The site practises what it preaches: no web fonts, no trackers, every page
-under 272 KB (an A+ rating), hosted in a low-carbon region and scaled to zero
-when idle.
+The site practises what it preaches. Measured with its own method on
+11 December 2026, every page is 12–38 KB, rated A+ (at most 0.0045 g CO₂e per
+view) and scores 100 in Lighthouse performance, accessibility, best practices
+and SEO. No web fonts, no cookies, no trackers; Google Cloud Run in
+`europe-north1` (Finland, 98% carbon-free energy in 2025), scaled to zero when
+idle; verified green hosting (Green Web Foundation). We do not claim EFWA
+accreditation, which only EFWA can grant. Details: <https://right-size.cloud.run/about>.
+Re-measure with `node scripts/self-audit.mjs`.
 
 | Universities | PDF report | Methodology |
 |---|---|---|

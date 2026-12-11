@@ -86,7 +86,18 @@ const kbFor = (g: number) => Math.round((g / 0.1482) * 1000);
     Nothing is stored. The report is an independent estimate, not an EFWA audit or accreditation.
   </p>
 
-  <h2 id="library">7. The fix library</h2>
+  <h2 id="site">7. Whole-site measurement</h2>
+  <p>
+    One page does not represent a site. In site mode the calculator reads the home page's links and the site's sitemap,
+    keeps pages on the same site (no files, log-in or search pages), and picks up to 10: the home page first, then the
+    shallowest pages, at most two per top-level section so that different page templates are covered. You can add pages by
+    hand, for example when a site blocks automatic listing. Each page is measured exactly as in a single measurement. Pages
+    are ranked from heaviest to lightest, and the site is rated by the mean emissions of the pages measured; EFWA's limits
+    are checked page by page. The site report adds the ranking, the issues shared across pages, and for every page a
+    screenshot taken during the measurement and links to its five largest images and videos.
+  </p>
+
+  <h2 id="library">8. The fix library</h2>
   <table>
     <thead><tr><th>ID</th><th>Fix</th><th>Effort</th><th>Impact</th></tr></thead>
     <tbody>

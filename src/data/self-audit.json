@@ -1,0 +1,96 @@
+{
+  "origin": "https://right-size.cloud.run",
+  "measuredAt": "2026-12-11T18:03:02.769Z",
+  "method": "PageSpeed Insights, mobile, first visit; CO2.js SWDM v4",
+  "lighthouseVersion": "13.7.0",
+  "green": {
+    "verified": true,
+    "hostedBy": "Google Cloud"
+  },
+  "pages": [
+    {
+      "path": "/",
+      "transferBytes": 14589,
+      "requests": 1,
+      "grams": 0.0018,
+      "rating": "A+",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 777
+    },
+    {
+      "path": "/calculator",
+      "transferBytes": 31874,
+      "requests": 3,
+      "grams": 0.0039,
+      "rating": "A+",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 759
+    },
+    {
+      "path": "/adviser",
+      "transferBytes": 37585,
+      "requests": 3,
+      "grams": 0.0045,
+      "rating": "A+",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 764
+    },
+    {
+      "path": "/universities",
+      "transferBytes": 15073,
+      "requests": 1,
+      "grams": 0.0018,
+      "rating": "A+",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 918
+    },
+    {
+      "path": "/methodology",
+      "transferBytes": 19357,
+      "requests": 1,
+      "grams": 0.0023,
+      "rating": "A+",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 924
+    },
+    {
+      "path": "/about",
+      "transferBytes": 11642,
+      "requests": 1,
+      "grams": 0.0014,
+      "rating": "A+",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 764
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { allow, clientIp, config, json, readJson } from '../../lib/server';
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
-  if (!allow(`audit:${clientIp(request, clientAddress)}`, 12, 60 * 60 * 1000)) {
+  if (!allow(`audit:${clientIp(request, clientAddress)}`, 60, 60 * 60 * 1000)) {
     return json({ error: 'Too many audits from this address. Please try again later.' }, 429);
   }
   try {

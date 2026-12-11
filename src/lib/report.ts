@@ -1,7 +1,7 @@
 // The PDF report: an HTML document laid out for print. The browser's
 // "Save as PDF" turns it into a file, so no PDF library is downloaded and the
 // server does no extra work. Every value is escaped.
-import { esc, fixTitle, grams, kb, type Facts, type Issue } from './client';
+import { esc, fileName, fixTitle, grams, kb, pathOf, safeShot, summarise, type Facts, type Issue, type PageResult } from './client';
 
 export interface ReportPlanItem {
   id: string;
@@ -59,6 +59,30 @@ function meter() {
 
 const kg = (g: number) => (g >= 1e6 ? `${(g / 1e6).toFixed(2)} t` : `${(g / 1000).toFixed(1)} kg`);
 
+/** Screenshot beside the list of the largest images and videos, with links. */
+function shotAndMedia(f: Facts): string {
+  const shot = safeShot(f.screenshot);
+  const media = f.largestMedia ?? [];
+  if (!shot && !media.length) return '';
+  return `<div class="r-page">
+    ${shot ? `<img class="r-shot" src="${shot}" alt="Screenshot of ${esc(f.finalUrl)}">` : ''}
+    <div>${media.length
+      ? `<h3>Largest images and videos</h3><ol class="r-media">${media
+          .map((m) => `<li><a href="${esc(m.url)}">${esc(fileName(m.url))}</a><br><span class="r-muted">${esc(m.type.toLowerCase())}, ${esc(kb(m.bytes))} · ${esc(m.url.length > 90 ? m.url.slice(0, 87) + '…' : m.url)}</span></li>`)
+          .join('')}</ol>`
+      : '<p class="r-muted">No large images or videos.</p>'}</div>
+  </div>`;
+}
+
+const METHOD = `<h2>Method and limits</h2>
+  <p class="r-small">Bytes are converted to energy with fixed intensities for data centres, networks and devices (0.300 kWh/GB)
+  and multiplied by the global average grid intensity (494 g CO<sub>2</sub>e/kWh), about 0.15 g per MB; for verified green hosts
+  CO2.js uses a renewable intensity for the data-centre share. Savings are Lighthouse's own estimates. Bytes are a proxy for energy:
+  server-side processing and idle servers are not counted, and the same page measured twice can differ. Use these figures to compare
+  pages and track progress, not as exact emissions.
+  <strong>This is an independent estimate, not an EFWA audit or accreditation.</strong></p>
+  <p class="r-small">Sources: ${SOURCES.map(([t, u]) => `${esc(t)} (${esc(u)})`).join('; ')}.</p>`;
+
 export function reportHtml(input: ReportInput): string {
   const { facts: f, issues, plan, monthlyViews } = input;
   const qw = quickWins(f, issues);
@@ -113,6 +137,8 @@ export function reportHtml(input: ReportInput): string {
     <tr><th>Hosting</th><td>${green}</td></tr>
   </table>
 
+  ${shotAndMedia(f)}
+
   <h2>Where the bytes go</h2>
   <div class="r-bars">${types
     .map(([t, v]) => `<div><span>${esc(t)}</span><i style="width:${Math.max(1, (v / max) * 100).toFixed(1)}%"></i><span>${esc(kb(v))} · ${((100 * v) / (f.transferBytes || 1)).toFixed(0)}%</span></div>`)
@@ -140,14 +166,7 @@ export function reportHtml(input: ReportInput): string {
     <li>When pages stay under the limits on green hosting, consider EFWA's Carbon-Conscious Website Accreditation.</li>
   </ol>
 
-  <h2>Method and limits</h2>
-  <p class="r-small">Bytes are converted to energy with fixed intensities for data centres, networks and devices (0.300 kWh/GB)
-  and multiplied by the global average grid intensity (494 g CO<sub>2</sub>e/kWh), about 0.15 g per MB; for verified green hosts
-  CO2.js uses a renewable intensity for the data-centre share. Savings are Lighthouse's own estimates. Bytes are a proxy for energy:
-  server-side processing and idle servers are not counted, and the same page measured twice can differ. Use these figures to compare
-  pages and track progress, not as exact emissions.
-  <strong>This is an independent estimate, not an EFWA audit or accreditation.</strong></p>
-  <p class="r-small">Sources: ${SOURCES.map(([t, u]) => `${esc(t)} (${esc(u)})`).join('; ')}.</p>
+  ${METHOD}
 
   <footer class="r-foot r-small">
     Measure again: ${esc(origin)}/calculator?url=${encodeURIComponent(f.url)}<br>
@@ -156,19 +175,107 @@ export function reportHtml(input: ReportInput): string {
   </footer>`;
 }
 
+export interface SiteReportInput {
+  pages: PageResult[];
+  monthlyViews?: number;
+  origin?: string;
+}
+
+/** Report for a whole site: ranked summary, common issues, then one section per page. */
+export function siteReportHtml(input: SiteReportInput): string {
+  const sum = summarise(input.pages);
+  const first = sum.pages[0].facts;
+  const host = new URL(first.finalUrl).hostname;
+  const origin = input.origin ?? location.origin;
+  const date = new Date(Math.max(...sum.pages.map((p) => Date.parse(p.facts.measuredAt))));
+  const views = input.monthlyViews && input.monthlyViews > 0 ? Math.round(input.monthlyViews) : 0;
+  const green = first.green === true ? `Reported as green${first.greenHostedBy ? ` (${esc(first.greenHostedBy)})` : ''}.` : first.green === false ? 'Not verified as green.' : 'Could not be checked.';
+  const qwAll = sum.pages.map((p) => quickWins(p.facts, p.issues));
+  const meanAfter = qwAll.reduce((s, q) => s + q.grams, 0) / (qwAll.length || 1);
+
+  const pageSections = sum.pages
+    .map((p, i) => {
+      const f = p.facts;
+      const qw = qwAll[i];
+      const limit = f.isHome ? 'home-page limit (1 g)' : 'page limit (0.35 g)';
+      return `<section class="r-pagesec">
+        <h2>${i + 1}. ${esc(pathOf(f.finalUrl))} <span class="r-muted">· ${esc(f.rating)} · ${esc(grams(f.grams))} g</span></h2>
+        <p class="r-muted"><a href="${esc(f.finalUrl)}">${esc(f.finalUrl)}</a></p>
+        <table class="r-summary">
+          <tr><th>Emissions per view</th><td><strong>${esc(grams(f.grams))} g CO<sub>2</sub>e</strong>, rating <strong>${esc(f.rating)}</strong>, rank ${i + 1} of ${sum.pages.length} (1 = heaviest)</td></tr>
+          <tr><th>EFWA ${limit}</th><td>${f.underLimit ? 'Under' : '<strong>Over</strong>'}</td></tr>
+          <tr><th>Data transferred</th><td>${esc(kb(f.transferBytes))} in ${f.requests} requests</td></tr>
+          <tr><th>After the quick wins</th><td>${qw.saved > 0 ? `about ${esc(kb(qw.after))}, ${esc(grams(qw.grams))} g, rating ${esc(qw.rating)}` : 'no image or video savings found'}</td></tr>
+        </table>
+        ${shotAndMedia(f)}
+        <h3>Issues found</h3>
+        ${p.issues.length ? `<ul>${p.issues.map((x) => `<li>${esc(fixTitle(x.fixId))} (${esc(x.fixId)})${x.savingsBytes > 10_240 ? `: about ${esc(kb(x.savingsBytes))}${x.fixId === 'F07' ? ' for returning visitors' : ''}` : ''}</li>`).join('')}</ul>` : '<p>No major issues found.</p>'}
+      </section>`;
+    })
+    .join('');
+
+  return `
+  <header class="r-head">
+    <div><strong>Right-Size</strong> · website carbon report, ${sum.pages.length} pages</div>
+    <div class="r-muted">A Future 17 × EFWA project</div>
+  </header>
+  <h1>${esc(host)}</h1>
+  <p class="r-muted">Measured ${esc(date.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' }))} ·
+  Lighthouse ${esc(first.lighthouseVersion ?? '')}, mobile, first visit · Sustainable Web Design Model v4 (CO2.js), global grid average</p>
+
+  <table class="r-summary">
+    <tr><th>Site rating (mean of ${sum.pages.length} pages)</th><td><strong>${esc(sum.rating)}</strong>, ${esc(grams(sum.meanGrams))} g CO<sub>2</sub>e per page view</td></tr>
+    <tr><th>Pages over EFWA's limits</th><td>${sum.overLimit ? `<strong>${sum.overLimit} of ${sum.pages.length}</strong>` : `None of ${sum.pages.length}`} (home page 1 g, other pages 0.35 g)</td></tr>
+    <tr><th>Data transferred</th><td>${esc(kb(sum.totalBytes))} for all ${sum.pages.length} pages</td></tr>
+    <tr><th>After the quick wins</th><td>about ${esc(grams(meanAfter))} g per page view on average, rating ${esc(ratingFor(meanAfter))}</td></tr>
+    <tr><th>Hosting</th><td>${green}</td></tr>
+    ${views ? `<tr><th>Yearly estimate</th><td>at ${views.toLocaleString('en')} views a month, about <strong>${kg(sum.meanGrams * views * 12)} CO<sub>2</sub>e a year</strong> (mean page)</td></tr>` : ''}
+  </table>
+
+  <h2>Pages ranked, heaviest first</h2>
+  <table class="r-rank">
+    <thead><tr><th>#</th><th>Page</th><th>Size</th><th>g / view</th><th>Rating</th><th>Limit</th></tr></thead>
+    <tbody>${sum.pages
+      .map((p, i) => `<tr><td>${i + 1}</td><td><a href="${esc(p.facts.finalUrl)}">${esc(pathOf(p.facts.finalUrl))}</a></td><td>${esc(kb(p.facts.transferBytes))}</td>
+        <td>${esc(grams(p.facts.grams))}</td><td>${esc(p.facts.rating)}</td><td>${p.facts.underLimit ? 'Under' : '<strong>Over</strong>'}</td></tr>`)
+      .join('')}</tbody>
+  </table>
+
+  <h2>Most common issues</h2>
+  ${sum.fixes.length
+    ? `<ul>${sum.fixes.map((x) => `<li>${esc(fixTitle(x.fixId))} (${esc(x.fixId)}): ${x.pages} of ${sum.pages.length} pages</li>`).join('')}</ul>
+       <p class="r-muted">Fix the shared templates and media library first: one change then helps every page.</p>`
+    : '<p>No major issues were found.</p>'}
+  <p>For a ranked fix plan that also covers hosting and idle servers: ${esc(origin)}/adviser</p>
+
+  ${pageSections}
+
+  ${METHOD}
+  <footer class="r-foot r-small">Measure again: ${esc(origin)}/calculator?url=${encodeURIComponent(first.url)}&amp;mode=site · Right-Size: ${esc(origin)}</footer>`;
+}
+
+export function printSiteReport(input: SiteReportInput) {
+  const host = new URL(input.pages[0].facts.finalUrl).hostname;
+  openPrint(siteReportHtml(input), `Right-Size site report - ${host} - ${input.pages[0].facts.measuredAt.slice(0, 10)}`);
+}
+
 /** Fill the print container and open the browser's print dialog ("Save as PDF"). */
 export function printReport(input: ReportInput) {
+  const day = new Date(input.facts.measuredAt).toISOString().slice(0, 10);
+  openPrint(reportHtml(input), `Right-Size report - ${input.facts.host} - ${day}`);
+}
+
+function openPrint(html: string, pdfTitle: string) {
   let root = document.getElementById('report-root');
   if (!root) {
     root = document.createElement('article');
     root.id = 'report-root';
     document.body.append(root);
   }
-  root.innerHTML = reportHtml(input);
+  root.innerHTML = html;
   const title = document.title;
-  const day = new Date(input.facts.measuredAt).toISOString().slice(0, 10);
   // The PDF file name defaults to the document title in most browsers.
-  document.title = `Right-Size report - ${input.facts.host} - ${day}`;
+  document.title = pdfTitle;
   const restore = () => {
     document.title = title;
     window.removeEventListener('afterprint', restore);

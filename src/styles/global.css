@@ -83,6 +83,7 @@ table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size
 th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num { white-space: nowrap; }
 
 .result { margin: 1.5rem 0; }
 .grade { display: inline-block; min-width: 2.6rem; text-align: center; font-weight: 800; font-size: 1.4rem; padding: 0.2rem 0.5rem; border-radius: 6px; color: #fff; background: var(--navy); }
@@ -108,6 +109,22 @@ ol.refs { font-size: 0.9rem; }
 ol.refs li { margin-bottom: 0.35rem; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---- Site mode and page details ---- */
+.mode { border: 0; padding: 0; margin: 0.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; flex-basis: 100%; }
+.mode label { display: inline-flex; gap: 0.4rem; align-items: center; }
+.extra { flex-basis: 100%; }
+.extra textarea { display: block; width: 100%; font: inherit; margin-top: 0.3rem; padding: 0.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--fg); }
+.shot { display: block; max-width: 220px; max-height: 420px; border: 1px solid var(--line); border-radius: 6px; margin: 0.5rem 0 1rem; }
+.media { padding-left: 1.25rem; font-size: 0.95rem; }
+.media a { word-break: break-all; }
+.scroll { overflow-x: auto; }
+.badges { list-style: none; padding: 0; }
+.badges li { margin-bottom: 0.6rem; }
+.badge { display: inline-block; min-width: 4.2rem; text-align: center; font-size: 0.8rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.badge.ok-b { border-color: var(--green); color: var(--green); }
+details.page { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.5rem 0.9rem; margin-bottom: 0.6rem; background: var(--card); }
+details.page summary { cursor: pointer; font-weight: 600; }
 
 /* ---- PDF report (printed with the browser's "Save as PDF") ---- */
 #report-root { display: none; }
@@ -137,5 +154,14 @@ ol.refs li { margin-bottom: 0.35rem; overflow-wrap: anywhere; }
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .r-bars span:last-child { text-align: right; color: #444; }
   .r-plan li { margin-bottom: 3mm; break-inside: avoid; }
+  .r-page { display: grid; grid-template-columns: 38mm 1fr; gap: 5mm; align-items: start; margin: 3mm 0; break-inside: avoid; }
+  .r-shot { width: 38mm; max-height: 80mm; object-fit: cover; object-position: top; border: 0.5pt solid #bbb; }
+  .r-page h3, #report-root h3 { font-size: 10.5pt; margin: 0 0 1.5mm; }
+  .r-media { margin: 0; padding-left: 5mm; font-size: 9pt; }
+  .r-media li { margin-bottom: 1.5mm; word-break: break-all; }
+  .r-rank { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  .r-rank th, .r-rank td { text-align: left; padding: 1mm 1.5mm; border-bottom: 0.5pt solid #ccc; }
+  .r-rank td a { word-break: break-all; }
+  .r-pagesec { break-before: page; }
   .r-foot { margin-top: 8mm; padding-top: 2mm; border-top: 0.5pt solid #ccc; }
 }
