@@ -1,6 +1,6 @@
 {
   "origin": "https://right-size.cloud.run",
-  "measuredAt": "2026-12-11T18:03:02.769Z",
+  "measuredAt": "2026-12-11T18:17:21.245Z",
   "method": "PageSpeed Insights, mobile, first visit; CO2.js SWDM v4",
   "lighthouseVersion": "13.7.0",
   "green": {
@@ -10,9 +10,9 @@
   "pages": [
     {
       "path": "/",
-      "transferBytes": 14589,
+      "transferBytes": 16266,
       "requests": 1,
-      "grams": 0.0018,
+      "grams": 0.002,
       "rating": "A+",
       "scores": {
         "performance": 100,
@@ -20,13 +20,13 @@
         "best-practices": 100,
         "seo": 100
       },
-      "lcpMs": 777
+      "lcpMs": 917
     },
     {
       "path": "/calculator",
-      "transferBytes": 31874,
+      "transferBytes": 44532,
       "requests": 3,
-      "grams": 0.0039,
+      "grams": 0.0054,
       "rating": "A+",
       "scores": {
         "performance": 100,
@@ -34,13 +34,13 @@
         "best-practices": 100,
         "seo": 100
       },
-      "lcpMs": 759
+      "lcpMs": 773
     },
     {
       "path": "/adviser",
-      "transferBytes": 37585,
+      "transferBytes": 47270,
       "requests": 3,
-      "grams": 0.0045,
+      "grams": 0.0057,
       "rating": "A+",
       "scores": {
         "performance": 100,
@@ -48,13 +48,13 @@
         "best-practices": 100,
         "seo": 100
       },
-      "lcpMs": 764
+      "lcpMs": 916
     },
     {
       "path": "/universities",
-      "transferBytes": 15073,
+      "transferBytes": 16750,
       "requests": 1,
-      "grams": 0.0018,
+      "grams": 0.002,
       "rating": "A+",
       "scores": {
         "performance": 100,
@@ -62,13 +62,13 @@
         "best-practices": 100,
         "seo": 100
       },
-      "lcpMs": 918
+      "lcpMs": 911
     },
     {
       "path": "/methodology",
-      "transferBytes": 19357,
+      "transferBytes": 21911,
       "requests": 1,
-      "grams": 0.0023,
+      "grams": 0.0027,
       "rating": "A+",
       "scores": {
         "performance": 100,
@@ -80,9 +80,9 @@
     },
     {
       "path": "/about",
-      "transferBytes": 11642,
+      "transferBytes": 18419,
       "requests": 1,
-      "grams": 0.0014,
+      "grams": 0.0022,
       "rating": "A+",
       "scores": {
         "performance": 100,
@@ -90,7 +90,7 @@
         "best-practices": 100,
         "seo": 100
       },
-      "lcpMs": 764
+      "lcpMs": 926
     }
   ]
 }

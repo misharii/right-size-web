@@ -47,7 +47,7 @@ visible, then tells the owner what to fix first.
   report for each.
 
 The site practises what it preaches. Measured with its own method on
-11 December 2026, every page is 12–38 KB, rated A+ (at most 0.0045 g CO₂e per
+11 December 2026, every page is 16–47 KB, rated A+ (at most 0.006 g CO₂e per
 view) and scores 100 in Lighthouse performance, accessibility, best practices
 and SEO. No web fonts, no cookies, no trackers; Google Cloud Run in
 `europe-north1` (Finland, 98% carbon-free energy in 2025), scaled to zero when
