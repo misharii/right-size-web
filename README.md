@@ -117,7 +117,8 @@ repository variables it prints (`GCP_PROJECT_ID`, `GCP_REGION`,
 ## Team
 
 Future 17 Challenge, with Shane Herath (Chair, Eco-Friendly Web Alliance).
-Mentors: Lucy Tawidian and Ulviyya Mirzayeva.
+Mentors: Lucy Tawidian (American University of Sharjah) and Ulviyya
+Mirzayeva (Baku State University).
 
 - Anas Alhamdan
 - Dalia Maeroff
