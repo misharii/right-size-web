@@ -137,7 +137,16 @@ export async function auditPage(input: string, apiKey?: string): Promise<AuditRe
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return { ...hit.result, cached: true };
 
-  const [lh, gc] = await Promise.all([runPageSpeed(url.href, apiKey), greenCheck(url.hostname)]);
+  // Some sites still serve only plain HTTP: retry once without TLS if HTTPS fails to load.
+  const measure = async () => {
+    try {
+      return await runPageSpeed(url.href, apiKey);
+    } catch (e) {
+      if (!(e instanceof AuditError) || e.status !== 422 || url.protocol !== 'https:') throw e;
+      return await runPageSpeed(url.href.replace(/^https:/, 'http:'), apiKey);
+    }
+  };
+  const [lh, gc] = await Promise.all([measure(), greenCheck(url.hostname)]);
   const audits: Audits = lh.audits ?? {};
   const items: any[] = audits['network-requests']?.details?.items ?? [];
   const bytesByType: Record<string, number> = {};
