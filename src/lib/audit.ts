@@ -1,0 +1,177 @@
+// The audit: a deterministic measurement of one page (paper, Appendix E).
+// Lighthouse runs on Google's side (PageSpeed Insights API), so this service
+// never hosts a headless browser. Emissions use CO2.js / SWDM v4.
+import library from '../data/fixes.json';
+import { gramsForBytes, ratingFor, EFWA_PAGE_LIMIT, EFWA_HOME_LIMIT } from './swdm';
+
+export interface Issue {
+  fixId: string;
+  audits: string[];
+  savingsBytes: number;
+}
+
+export interface PageFacts {
+  url: string;
+  finalUrl: string;
+  host: string;
+  isHome: boolean;
+  transferBytes: number;
+  requests: number;
+  bytesByType: Record<string, number>;
+  grams: number;
+  rating: string;
+  efwaLimit: number;
+  underLimit: boolean;
+  green: boolean | null;
+  greenHostedBy: string | null;
+  lighthouseVersion: string;
+  measuredAt: string;
+}
+
+export interface AuditResult {
+  facts: PageFacts;
+  issues: Issue[];
+}
+
+export class AuditError extends Error {
+  constructor(message: string, readonly status = 400) {
+    super(message);
+  }
+}
+
+/** Accept a bare domain or http(s) URL of a public site. */
+export function normalizeUrl(input: string): URL {
+  const raw = String(input ?? '').trim();
+  if (!raw || raw.length > 2048) throw new AuditError('Enter a website address.');
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    throw new AuditError('That does not look like a website address.');
+  }
+  if (!/^https?:$/.test(url.protocol)) throw new AuditError('Only http and https addresses can be audited.');
+  const h = url.hostname;
+  if (!h.includes('.') || /^(localhost|.*\.local|.*\.internal)$/i.test(h) || /^[\d.]+$/.test(h) || h.includes(':')) {
+    throw new AuditError('Enter the public address of a website.');
+  }
+  url.hash = '';
+  return url;
+}
+
+type Audits = Record<string, any>;
+
+function savingsOf(a: any): number {
+  const d = a?.details ?? {};
+  if (typeof d.overallSavingsBytes === 'number') return d.overallSavingsBytes;
+  if (typeof d.debugData?.wastedBytes === 'number') return d.debugData.wastedBytes;
+  if (Array.isArray(d.items)) return d.items.reduce((s: number, i: any) => s + (Number(i?.wastedBytes) || 0), 0);
+  return 0;
+}
+
+function failed(a: any): boolean {
+  return a && typeof a.score === 'number' && a.score < 0.9;
+}
+
+/** Map failed Lighthouse audits and page facts to fixes in the library. */
+export function findIssues(audits: Audits, bytesByType: Record<string, number>, transferBytes: number): Issue[] {
+  const issues: Issue[] = [];
+  for (const fix of library.fixes) {
+    const hit = fix.audits.filter((id) => failed(audits[id]));
+    let savings = hit.reduce((s, id) => s + savingsOf(audits[id]), 0);
+    let found = hit.length > 0;
+    if (fix.id === 'F02' && (bytesByType.Media ?? 0) > 0) {
+      found = true;
+      savings += bytesByType.Media;
+    }
+    // Fonts: two subsetted WOFF2 weights fit in about 100 KB; the rest is the estimated saving.
+    if (fix.id === 'F05' && (bytesByType.Font ?? 0) > 150_000) {
+      found = true;
+      savings = Math.max(savings, (bytesByType.Font ?? 0) - 100_000);
+    }
+    if (fix.id === 'F09' && transferBytes > 1_500_000) {
+      found = true;
+      savings = Math.max(savings, transferBytes - 1_500_000);
+    }
+    if (found) issues.push({ fixId: fix.id, audits: hit, savingsBytes: Math.round(savings) });
+  }
+  return issues;
+}
+
+async function runPageSpeed(url: string, apiKey: string | undefined): Promise<Audits & { _lh: any }> {
+  const q = new URLSearchParams({ url, strategy: 'mobile', category: 'performance' });
+  if (apiKey) q.set('key', apiKey);
+  const res = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${q}`, {
+    signal: AbortSignal.timeout(90_000),
+  });
+  const body = (await res.json().catch(() => ({}))) as any;
+  if (!res.ok || body.error) {
+    const msg = String(body?.error?.message ?? '');
+    if (res.status === 429) throw new AuditError('The measuring service is busy. Please try again in a minute.', 503);
+    if (/FAILED_DOCUMENT_REQUEST|ERRORED_DOCUMENT_REQUEST|DNS|NOT_HTML|unable to resolve/i.test(msg)) {
+      throw new AuditError('The page could not be loaded. Check the address and that the site is public.', 422);
+    }
+    throw new AuditError('The page could not be measured right now.', 502);
+  }
+  return body.lighthouseResult;
+}
+
+async function greenCheck(host: string): Promise<{ green: boolean | null; by: string | null }> {
+  try {
+    const res = await fetch(`https://api.thegreenwebfoundation.org/api/v3/greencheck/${encodeURIComponent(host)}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return { green: null, by: null };
+    const b = (await res.json()) as any;
+    return { green: Boolean(b.green), by: b.hosted_by ?? null };
+  } catch {
+    return { green: null, by: null };
+  }
+}
+
+const cache = new Map<string, { at: number; result: AuditResult }>();
+const TTL = 60 * 60 * 1000;
+
+export async function auditPage(input: string, apiKey?: string): Promise<AuditResult & { cached: boolean }> {
+  const url = normalizeUrl(input);
+  const key = url.href;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < TTL) return { ...hit.result, cached: true };
+
+  const [lh, gc] = await Promise.all([runPageSpeed(url.href, apiKey), greenCheck(url.hostname)]);
+  const audits: Audits = lh.audits ?? {};
+  const items: any[] = audits['network-requests']?.details?.items ?? [];
+  const bytesByType: Record<string, number> = {};
+  for (const r of items) {
+    const t = String(r.resourceType ?? 'Other');
+    bytesByType[t] = (bytesByType[t] ?? 0) + (Number(r.transferSize) || 0);
+  }
+  const transferBytes = Number(audits['total-byte-weight']?.numericValue) || items.reduce((s, r) => s + (Number(r.transferSize) || 0), 0);
+  const finalUrl = new URL(lh.finalDisplayedUrl ?? lh.finalUrl ?? url.href);
+  const isHome = finalUrl.pathname.replace(/\/(en|ar|index\.\w+)?\/?$/i, '') === '';
+  const grams = gramsForBytes(transferBytes, gc.green === true);
+  const efwaLimit = isHome ? EFWA_HOME_LIMIT : EFWA_PAGE_LIMIT;
+
+  const result: AuditResult = {
+    facts: {
+      url: url.href,
+      finalUrl: finalUrl.href,
+      host: finalUrl.hostname,
+      isHome,
+      transferBytes,
+      requests: items.length,
+      bytesByType,
+      grams,
+      rating: ratingFor(grams),
+      efwaLimit,
+      underLimit: grams < efwaLimit,
+      green: gc.green,
+      greenHostedBy: gc.by,
+      lighthouseVersion: String(lh.lighthouseVersion ?? ''),
+      measuredAt: new Date().toISOString(),
+    },
+    issues: findIssues(audits, bytesByType, transferBytes),
+  };
+  cache.set(key, { at: Date.now(), result });
+  if (cache.size > 500) cache.delete(cache.keys().next().value!);
+  return { ...result, cached: false };
+}

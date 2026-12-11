@@ -1,0 +1,171 @@
+{
+  "_comment": "The fix library (paper, Appendix C). Every recommendation the site makes comes from this file. 'audits' are Lighthouse audit ids whose failure is an issue for the fix; 'scope' page = measurable per page, idle = hosting/infrastructure (not captured by per-page models).",
+  "fixes": [
+    {
+      "id": "F01", "title": "Resize and compress images; serve WebP or AVIF",
+      "scope": "page", "segment": "Transfer", "effort": "Low", "impact": "High", "weight": 3,
+      "roles": ["content", "developer"],
+      "audits": ["image-delivery-insight", "uses-optimized-images", "modern-image-formats", "uses-responsive-images", "efficient-animated-content"],
+      "why": "Images are usually the largest part of a page. Exporting them at the size they are shown, in WebP or AVIF, often removes most of their weight with no visible loss.",
+      "how": "Resize each image to its display width, export as WebP or AVIF at quality 70-80, and let the CMS generate responsive sizes.",
+      "applies": "Would resizing, compressing or converting this site's images to WebP or AVIF noticeably reduce its data transfer?",
+      "sources": ["wholegrain2019", "unilever2023", "wsg2026"]
+    },
+    {
+      "id": "F02", "title": "Click-to-play video instead of auto-play",
+      "scope": "page", "segment": "Transfer", "effort": "Low", "impact": "High", "weight": 3,
+      "roles": ["content", "developer"],
+      "audits": [],
+      "why": "A background or auto-playing video downloads megabytes on every visit, whether anyone watches it or not.",
+      "how": "Replace auto-playing video with a poster image and a play button; remove purely decorative video.",
+      "applies": "Does this page download video, so that making it click-to-play or removing it would reduce data transfer?",
+      "sources": ["unilever2023", "wholegrainunilever"]
+    },
+    {
+      "id": "F03", "title": "Lazy-load images, iframes and embeds",
+      "scope": "page", "segment": "Transfer", "effort": "Low", "impact": "Medium-High", "weight": 2,
+      "roles": ["developer"],
+      "audits": ["offscreen-images"],
+      "why": "Images and embeds below the fold are downloaded even by visitors who never scroll to them.",
+      "how": "Add loading=\"lazy\" to images and iframes below the fold; load maps and social embeds only on click.",
+      "applies": "Does this page load images or embeds that are not visible on first screen, so that lazy-loading would reduce data transfer?",
+      "sources": ["wsg2026"]
+    },
+    {
+      "id": "F04", "title": "Remove unused scripts and third-party tags",
+      "scope": "page", "segment": "Transfer, device", "effort": "Medium", "impact": "Medium", "weight": 2,
+      "roles": ["developer", "management"],
+      "audits": ["unused-javascript", "legacy-javascript", "legacy-javascript-insight", "duplicated-javascript-insight", "third-parties-insight", "third-party-summary", "bootup-time", "mainthread-work-breakdown"],
+      "why": "Scripts cost both data and device energy: they are downloaded, parsed and run on every visit. Trackers and widgets that nobody uses add weight without value.",
+      "how": "Audit tags in the tag manager, remove those without an owner, split code so pages load only what they use.",
+      "applies": "Would removing unused JavaScript, duplicated code or third-party tags noticeably reduce this page's weight or processing?",
+      "sources": ["wholegrain2019", "klinchova2025"]
+    },
+    {
+      "id": "F05", "title": "Fewer web fonts; subsets or system fonts",
+      "scope": "page", "segment": "Transfer", "effort": "Low", "impact": "Low-Medium", "weight": 1,
+      "roles": ["developer", "content"],
+      "audits": ["font-display-insight", "font-display"],
+      "why": "Each font weight and style is a separate download. Many sites load fonts they barely use.",
+      "how": "Keep one or two weights, subset to the scripts you need (for example Latin and Arabic), use WOFF2, or use system fonts.",
+      "applies": "Does this page download more font data than it needs, so that fewer weights, subsets or system fonts would reduce data transfer?",
+      "sources": ["wholegrain2019", "klinchova2025"]
+    },
+    {
+      "id": "F06", "title": "Remove unnecessary animations",
+      "scope": "page", "segment": "Device", "effort": "Low", "impact": "Low", "weight": 1,
+      "roles": ["developer"],
+      "audits": ["non-composited-animations"],
+      "why": "Continuous animations keep the device's processor busy and drain batteries.",
+      "how": "Remove decorative animations and respect the reduced-motion setting.",
+      "applies": "Does this page run animations that keep the device busy without adding value?",
+      "sources": ["klinchova2025"]
+    },
+    {
+      "id": "F07", "title": "Cache headers and a CDN",
+      "scope": "page", "segment": "Transfer", "effort": "Medium", "impact": "Medium", "weight": 2,
+      "roles": ["developer", "it"],
+      "audits": ["cache-insight", "uses-long-cache-ttl"],
+      "why": "Without caching, returning visitors download the same files again on every visit.",
+      "how": "Set long cache lifetimes for versioned files (CSS, JS, images) and serve them from a CDN close to visitors.",
+      "applies": "Would better caching of static files reduce repeated downloads for returning visitors of this site?",
+      "sources": ["wsg2026", "efwaprocess"]
+    },
+    {
+      "id": "F08", "title": "Text compression and minification",
+      "scope": "page", "segment": "Transfer", "effort": "Low", "impact": "Low-Medium", "weight": 1,
+      "roles": ["developer", "it"],
+      "audits": ["document-latency-insight", "uses-text-compression", "unminified-css", "unminified-javascript", "unused-css-rules"],
+      "why": "HTML, CSS and JavaScript compress very well; sending them uncompressed or with unused rules wastes transfer.",
+      "how": "Enable Brotli or gzip on the server, minify CSS and JavaScript, and remove unused CSS.",
+      "applies": "Would compressing, minifying or removing unused CSS and JavaScript reduce this page's data transfer?",
+      "sources": ["wsg2026"]
+    },
+    {
+      "id": "F09", "title": "A page-weight budget (for example 1.5 MB)",
+      "scope": "page", "segment": "All", "effort": "Low", "impact": "Sustains gains", "weight": 2,
+      "roles": ["management", "developer"],
+      "audits": [],
+      "why": "Pages grow as content is added. A budget written into design briefs and contracts stops improvements from fading.",
+      "how": "Adopt a page-weight budget (Unilever uses 1.5 MB) and check it before publishing.",
+      "applies": "Is this page heavy enough, or likely to grow enough, that a page-weight budget would help keep it light?",
+      "sources": ["unilever2023"]
+    },
+    {
+      "id": "F10", "title": "Verified green hosting or a low-carbon region",
+      "scope": "idle", "segment": "Data centre", "effort": "Medium", "impact": "High", "weight": 3,
+      "roles": ["it", "management"],
+      "audits": [],
+      "why": "The same website emits far less when its servers run on renewable electricity. EFWA accreditation requires green hosting.",
+      "how": "Move to a host listed by the Green Web Foundation, or to a cloud region with a low-carbon grid.",
+      "applies": "Is this site hosted without verified renewable energy, so that moving to green hosting or a low-carbon region would reduce its emissions?",
+      "sources": ["adams2019", "efwaaccreditation"]
+    },
+    {
+      "id": "F11", "title": "Right-size servers to the real load",
+      "scope": "idle", "segment": "Idle", "effort": "Medium", "impact": "Medium", "weight": 2,
+      "roles": ["it"],
+      "audits": [],
+      "why": "Servers sized for peak load waste energy for the rest of the year.",
+      "how": "Check utilisation and move to smaller instances or shared capacity that matches actual traffic.",
+      "applies": "Given how this site is hosted and how its traffic varies, is it likely to run on more server capacity than it needs?",
+      "sources": ["adams2019", "koomey2015"]
+    },
+    {
+      "id": "F12", "title": "Scale to zero for low-traffic sites and APIs",
+      "scope": "idle", "segment": "Idle", "effort": "Medium", "impact": "High (low-traffic sites)", "weight": 3,
+      "roles": ["it", "developer"],
+      "audits": [],
+      "why": "A server that runs all year for a few visitors uses most of its energy doing nothing. Serverless platforms can run no instance when nobody visits.",
+      "how": "Host low-traffic, event or departmental sites on a platform that scales to zero, or as static files.",
+      "applies": "Does this site have low, seasonal or event-driven traffic, so that scaling to zero when idle would save server energy?",
+      "sources": ["gsfscale", "sun2026"]
+    },
+    {
+      "id": "F13", "title": "Shut down test copies outside working hours",
+      "scope": "idle", "segment": "Idle", "effort": "Low", "impact": "Medium", "weight": 2,
+      "roles": ["it", "developer"],
+      "audits": [],
+      "why": "Development and staging copies often run around the clock although they are used only during working hours.",
+      "how": "Schedule test and staging environments to stop at night and at weekends, or start them on demand.",
+      "applies": "Does this site have test or staging copies that run all the time, so that scheduled shutdown would save energy?",
+      "sources": ["gsfscale"]
+    },
+    {
+      "id": "F14", "title": "Switch off servers with no traffic",
+      "scope": "idle", "segment": "Idle", "effort": "Low", "impact": "High (unused servers)", "weight": 2,
+      "roles": ["it", "management"],
+      "audits": [],
+      "why": "Studies have found that about 30% of enterprise servers do no useful work for months.",
+      "how": "List every server and site, find those without traffic, archive them and switch them off.",
+      "applies": "Is it likely that this organisation keeps old sites or servers running that nobody uses?",
+      "sources": ["koomey2015", "leap2020"]
+    },
+    {
+      "id": "F15", "title": "Re-audit every quarter and seek accreditation",
+      "scope": "page", "segment": "All", "effort": "Low", "impact": "Sustains gains", "weight": 2,
+      "roles": ["management"],
+      "audits": [],
+      "why": "Improvements fade as sites grow. EFWA re-audits accredited sites every quarter for this reason.",
+      "how": "Assign an owner, repeat this audit every quarter, and apply for EFWA's Carbon-Conscious Website Accreditation.",
+      "applies": "Would regular re-audits help this site keep its improvements?",
+      "sources": ["efwaaccreditation"]
+    },
+    {
+      "id": "F16", "title": "Offer a dark theme on OLED screens",
+      "scope": "page", "segment": "Device", "effort": "Low", "impact": "Low", "weight": 1,
+      "roles": ["developer"],
+      "audits": [],
+      "why": "On OLED screens dark pixels use less power.",
+      "how": "Support the system dark-mode setting.",
+      "applies": "Would a dark theme meaningfully reduce device energy for this site's visitors?",
+      "sources": ["unilever2023"]
+    }
+  ],
+  "roles": {
+    "content": "Content editors",
+    "developer": "Developers",
+    "it": "IT and hosting",
+    "management": "Management"
+  }
+}

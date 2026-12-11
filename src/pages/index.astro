@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Sources from '../components/Sources.astro';
+
+const refs = ['malmodin2024', 'freitag2021', 'owid2024', 'almanac2024', 'swdm4', 'efwaaccreditation', 'koomey2015', 'a4ai', 'efwahome'];
+const n = (k: string) => refs.indexOf(k) + 1;
+---
+<Base title="Right-Size" description="Every page view has a carbon cost. Measure your website's footprint, get a plan of reviewed fixes, and keep it light.">
+  <h1>Every page view has a carbon cost.</h1>
+  <p class="lead">
+    Each time a page loads, electricity is used in a data centre, across networks and on the visitor's device.
+    You cannot see it, so nobody manages it. Right-Size makes it visible and tells you what to do about it.
+  </p>
+  <p>
+    <a class="button" href="/calculator">Measure a website</a>
+    &nbsp; <a href="/adviser">or get a fix plan →</a>
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="stat">1.4–3.9%</div>
+      <p>of global greenhouse-gas emissions come from ICT, comparable to aviation (about 2.5% of CO<sub>2</sub>).<sup><a href="#sources">{n('malmodin2024')},{n('freitag2021')},{n('owid2024')}</a></sup></p>
+    </div>
+    <div class="card">
+      <div class="stat">2.3–2.6&nbsp;MB</div>
+      <p>is the median web page today, mostly images and scripts.<sup><a href="#sources">{n('almanac2024')}</a></sup></p>
+    </div>
+    <div class="card">
+      <div class="stat">≈0.35&nbsp;g</div>
+      <p>CO<sub>2</sub>e per view for that median page, exactly EFWA's accreditation limit. About half the web is over it.<sup><a href="#sources">{n('swdm4')},{n('efwaaccreditation')}</a></sup></p>
+    </div>
+  </div>
+
+  <h2>Why it matters</h2>
+  <p>
+    One page view is small. A university or company site with a million views a year at 1&nbsp;g each emits about a
+    tonne of CO<sub>2</sub>e from page views alone, before counting the servers that run all year.
+    Studies have found that about 30% of enterprise servers do no useful work for months.<sup><a href="#sources">{n('koomey2015')}</a></sup>
+    Heavy pages also cost visitors money: in many countries a gigabyte of mobile data is still more than
+    2% of monthly income.<sup><a href="#sources">{n('a4ai')}</a></sup> Lighter websites are cheaper, faster and fairer.
+  </p>
+  <p>
+    The fixes are known and most are simple. The problem is that the footprint is invisible, the published numbers are
+    often unreliable, and improvements fade as sites grow. Right-Size follows the Eco-Friendly Web Alliance's
+    method: <strong>Measure, Act, Inspire</strong>.<sup><a href="#sources">{n('efwahome')}</a></sup>
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <h3>1. Measure</h3>
+      <p>Enter an address. We measure the real data transfer of the page, estimate its emissions with the open Sustainable Web Design Model, and check its hosting.</p>
+      <p><a href="/calculator">Open the calculator →</a></p>
+    </div>
+    <div class="card">
+      <h3>2. Act</h3>
+      <p>Answer four plain questions. The adviser picks the fixes that apply to your site from a reviewed library and ranks them by impact and effort.</p>
+      <p><a href="/adviser">Get a fix plan →</a></p>
+    </div>
+    <div class="card">
+      <h3>3. Inspire</h3>
+      <p>Re-measure every quarter, publish your before-and-after, and apply for EFWA's Carbon-Conscious Website Accreditation.</p>
+      <p><a href="https://ecofriendlyweb.org/carbon-conscious-website-accreditation/" rel="noopener">About accreditation →</a></p>
+    </div>
+  </div>
+
+  <h2>Honest numbers</h2>
+  <p>
+    Website emissions are estimates, not meter readings. We use them as consistent indicators to compare pages and
+    track progress, publish the method behind every figure, and show the footprint of this site, including its
+    adviser, in the meter at the bottom of every page. <a href="/methodology">Read the methodology</a>.
+  </p>
+
+  <Sources keys={refs} />
+</Base>

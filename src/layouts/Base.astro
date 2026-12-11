@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/calculator', label: 'Calculator' },
+  { href: '/adviser', label: 'Adviser' },
+  { href: '/methodology', label: 'Methodology' },
+  { href: '/about', label: 'About' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === 'Right-Size' ? 'Right-Size: how much carbon does your website emit?' : `${title} · Right-Size`}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="Right-Size home">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C7 7 4 10.5 4 14a8 8 0 0 0 16 0c0-3.5-3-7-8-12Zm0 18a6 6 0 0 1-6-6c0-1.4.8-3.2 2.4-5.2L12 15l3.6-6.2C17.2 10.8 18 12.6 18 14a6 6 0 0 1-6 6Z"/></svg>
+          Right-Size
+        </a>
+        <nav aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <p id="meter" class="meter" aria-live="polite">
+          <strong>This visit:</strong> <span data-m="kb">–</span> transferred ·
+          <span data-m="g">–</span> g CO<sub>2</sub>e ·
+          adviser <span data-m="tok">0</span> tokens
+          <a href="/methodology#meter">How is this measured?</a>
+        </p>
+        <p class="small">
+          A Future&nbsp;17 Challenge project with the Eco-Friendly Web Alliance (EFWA).
+          Built by Mishari Albuhairi and Anas Alhamdan, King Saud University.
+          No cookies, no trackers, no web fonts. Hosted in a low-carbon region and scaled to zero when idle.
+        </p>
+      </div>
+    </footer>
+    <script>
+      // Meter: real bytes transferred during this visit (Resource Timing),
+      // converted with SWDM v4 at the global grid average: 0.3 kWh/GB x 494 g/kWh.
+      const G_PER_BYTE = (0.3 * 494) / 1e9;
+      const KEY = 'rs-meter';
+      const el = (k: string) => document.querySelector<HTMLElement>(`#meter [data-m="${k}"]`)!;
+      type M = { prev: number; page: number; tok: number; nav: string };
+      const navId = String(performance.timeOrigin);
+      let m: M = JSON.parse(sessionStorage.getItem(KEY) || '{"prev":0,"page":0,"tok":0,"nav":""}');
+      if (m.nav !== navId) m = { prev: m.prev + m.page, page: 0, tok: m.tok, nav: navId };
+      const save = () => sessionStorage.setItem(KEY, JSON.stringify(m));
+      const render = () => {
+        const bytes = m.prev + m.page;
+        el('kb').textContent = bytes < 1e6 ? `${(bytes / 1024).toFixed(0)} KB` : `${(bytes / 1e6).toFixed(2)} MB`;
+        el('g').textContent = (bytes * G_PER_BYTE).toFixed(bytes * G_PER_BYTE < 0.01 ? 4 : 3);
+        el('tok').textContent = m.tok.toLocaleString('en');
+      };
+      const add = (list: PerformanceEntryList) => {
+        for (const e of list) m.page += (e as PerformanceResourceTiming).transferSize || 0;
+        save();
+        render();
+      };
+      try {
+        new PerformanceObserver((l) => add(l.getEntries())).observe({ type: 'resource', buffered: true });
+        new PerformanceObserver((l) => add(l.getEntries())).observe({ type: 'navigation', buffered: true });
+      } catch {
+        render();
+      }
+      window.addEventListener('rs:usage', (ev) => {
+        m.tok += Number((ev as CustomEvent).detail?.input_tokens || 0) + Number((ev as CustomEvent).detail?.output_tokens || 0);
+        save();
+        render();
+      });
+    </script>
+  </body>
+</html>

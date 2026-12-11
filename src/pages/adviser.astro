@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import tree from '../data/tree.json';
+---
+<Base title="Adviser" description="Answer four plain questions and get a ranked plan of reviewed fixes for your website. The adviser decides; it does not generate text.">
+  <h1>Get a fix plan</h1>
+  <p class="lead">
+    We measure your page, ask four plain questions, and pick the fixes that apply from a reviewed library.
+    Answer in your own words, or tap an option.
+  </p>
+  <p class="note small">
+    The adviser uses Jev, a decision model: it only chooses between options we have written and reviewed, and never
+    writes text of its own. Its token use appears in the meter below. <a href="/methodology#adviser">How it works</a>.
+  </p>
+
+  <form id="start" class="row" novalidate>
+    <label for="url" class="skip">Website address</label>
+    <input id="url" type="text" inputmode="url" placeholder="e.g. www.ksu.edu.sa" required />
+    <button type="submit">Start</button>
+  </form>
+  <p id="status" class="note" role="status" hidden></p>
+  <details id="facts-box" hidden><summary>Measured page facts</summary><div id="facts"></div></details>
+
+  <div id="chat" class="chat" aria-live="polite"></div>
+  <form id="answer" hidden>
+    <label for="text" class="skip">Your answer</label>
+    <textarea id="text" maxlength="600"></textarea>
+    <p class="row" style="margin:0.5rem 0"><button type="submit">Answer</button></p>
+  </form>
+
+  <section id="plan" hidden>
+    <h2>Your fix plan</h2>
+    <p id="plan-note" class="note small" hidden></p>
+    <ol id="plan-list" class="plan"></ol>
+    <p id="plan-usage" class="small"></p>
+    <p><button type="button" class="ghost" id="restart">Start again</button></p>
+  </section>
+
+  <script type="application/json" id="tree-data" set:html={JSON.stringify(tree.nodes)}></script>
+  <script>
+    import { esc, factsHtml, grams, kb, post, type Facts, type Issue } from '../lib/client';
+
+    type Node = { id: string; question: string; placeholder: string; clarify: string; skipIf?: string; options: Record<string, string>; labels: Record<string, string> };
+    type Decision = { option: string | null; confidence: number; clarify: boolean };
+    type PlanItem = { id: string; title: string; why: string; how: string; who: string; effort: string; impact: string; scope: string; applies: number | null; savingsBytes: number; savingsGrams: number };
+    type Plan = { items: PlanItem[]; decided: boolean; usage: { input_tokens: number; output_tokens: number; cost?: number } | null; model: string | null; note: string | null };
+
+    const nodes: Node[] = JSON.parse(document.getElementById('tree-data')!.textContent!);
+    const $ = (id: string) => document.getElementById(id)!;
+    const start = $('start') as HTMLFormElement;
+    const urlInput = $('url') as HTMLInputElement;
+    const status = $('status');
+    const chat = $('chat');
+    const form = $('answer') as HTMLFormElement;
+    const text = $('text') as HTMLTextAreaElement;
+
+    let url = '';
+    let queue: Node[] = [];
+    let current: Node | null = null;
+    const answers: Record<string, string> = {};
+
+    const preset = new URLSearchParams(location.search).get('url');
+    if (preset) urlInput.value = preset;
+
+    function say(html: string, cls = 'q') {
+      const div = document.createElement('div');
+      div.className = cls;
+      div.innerHTML = html;
+      chat.append(div);
+      div.scrollIntoView({ block: 'nearest' });
+      return div;
+    }
+
+    function optionButtons(node: Node, into: HTMLElement) {
+      const wrap = document.createElement('div');
+      wrap.className = 'options';
+      for (const [key, label] of Object.entries(node.labels)) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ghost';
+        b.textContent = label;
+        b.addEventListener('click', () => {
+          if (current !== node) return;
+          say(esc(label), 'a');
+          accept(node, key, null);
+        });
+        wrap.append(b);
+      }
+      into.append(wrap);
+    }
+
+    function ask(node: Node, clarify = false) {
+      current = node;
+      const q = say(`<strong>${esc(clarify ? node.clarify : node.question)}</strong>`);
+      optionButtons(node, q);
+      text.value = '';
+      text.placeholder = node.placeholder;
+      form.hidden = false;
+      if (!clarify) text.focus({ preventScroll: true });
+    }
+
+    function accept(node: Node, option: string, confidence: number | null) {
+      answers[node.id] = option;
+      const conf = confidence === null ? '' : ` <span class="small">(confidence ${(confidence * 100).toFixed(0)}%)</span>`;
+      say(`<span class="small">Understood: <strong>${esc(node.labels[option])}</strong>${conf}</span>`);
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      const node = queue.shift();
+      if (node) return ask(node);
+      current = null;
+      form.hidden = true;
+      buildPlan();
+    }
+
+    start.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      url = urlInput.value.trim();
+      if (!url) return urlInput.focus();
+      (start.querySelector('button') as HTMLButtonElement).disabled = true;
+      status.hidden = false;
+      status.textContent = 'Measuring the page… this usually takes 15–40 seconds.';
+      try {
+        const r = await post<{ facts: Facts; issues: Issue[] }>('/api/audit', { url });
+        url = r.facts.url;
+        $('facts').innerHTML = factsHtml(r.facts, r.issues);
+        ($('facts-box') as HTMLDetailsElement).hidden = false;
+        status.textContent = `Measured: ${grams(r.facts.grams)} g CO₂e per view (rating ${r.facts.rating}), ${kb(r.facts.transferBytes)}. Now a few questions.`;
+        start.hidden = true;
+        queue = nodes.filter((n) => !(n.skipIf === 'green' && r.facts.green === true));
+        nextQuestion();
+      } catch (err) {
+        status.textContent = (err as Error).message;
+        (start.querySelector('button') as HTMLButtonElement).disabled = false;
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const node = current;
+      const answer = text.value.trim();
+      if (!node || !answer) return text.focus();
+      say(esc(answer), 'a');
+      const button = form.querySelector('button')!;
+      button.disabled = true;
+      try {
+        const d = await post<Decision>('/api/answer', { node: node.id, text: answer });
+        if (d.clarify || !d.option) ask(node, true);
+        else accept(node, d.option, d.confidence);
+      } catch (err) {
+        say(`${esc((err as Error).message)}`);
+        ask(node, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function buildPlan() {
+      status.textContent = 'Choosing the fixes that apply to your site…';
+      try {
+        const r = await post<{ facts: Facts; plan: Plan }>('/api/plan', { url, answers });
+        renderPlan(r.plan);
+        status.hidden = true;
+      } catch (err) {
+        status.textContent = (err as Error).message;
+      }
+    }
+
+    function renderPlan(plan: Plan) {
+      const list = $('plan-list');
+      list.innerHTML = plan.items
+        .map((i) => {
+          const saving = i.savingsBytes > 10_240
+            ? `<span>Saves about ${esc(kb(i.savingsBytes))} and ${esc(grams(i.savingsGrams))} g per view</span>`
+            : i.scope === 'idle' ? '<span>Server energy (not in per-page estimates)</span>' : '';
+          const fit = i.applies === null ? '' : `<span>Fit ${(i.applies * 100).toFixed(0)}%</span>`;
+          return `<li><h3>${esc(i.title)}</h3>
+            <div class="tags"><span>Effort: ${esc(i.effort)}</span><span>Impact: ${esc(i.impact)}</span>${saving}${fit}</div>
+            <p>${esc(i.why)}</p><p><strong>How:</strong> ${esc(i.how)}</p><p class="small"><strong>Who:</strong> ${esc(i.who)} · ${esc(i.id)}</p></li>`;
+        })
+        .join('');
+      const note = $('plan-note');
+      note.hidden = !plan.note;
+      note.textContent = plan.note ?? '';
+      $('plan-usage').textContent = plan.usage
+        ? `Decided by ${plan.model} in one request: ${plan.usage.input_tokens.toLocaleString('en')} input tokens, no generated text.`
+        : '';
+      $('plan').hidden = false;
+      $('plan').scrollIntoView({ block: 'start' });
+    }
+
+    $('restart').addEventListener('click', () => location.assign(`/adviser?url=${encodeURIComponent(url)}`));
+  </script>
+</Base>

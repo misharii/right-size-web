@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Sources from '../components/Sources.astro';
+import library from '../data/fixes.json';
+import { RATINGS } from '../lib/swdm';
+
+const refs = ['swdm4', 'co2js', 'swdratings', 'efwaprocess', 'efwaaccreditation', 'debugbear2023', 'jevdocs', 'deusser2026', 'luccioni2024', 'elsworth2025', 'koomey2015', 'gsfscale'];
+const n = (k: string) => refs.indexOf(k) + 1;
+const kbFor = (g: number) => Math.round((g / 0.1482) * 1000);
+---
+<Base title="Methodology" description="How Right-Size measures pages, estimates emissions, chooses fixes and discloses its own footprint.">
+  <h1>Methodology</h1>
+  <p class="lead">Every number on this site comes from a stated method and a cited source. This page explains them.</p>
+
+  <h2 id="measure">1. Measuring a page</h2>
+  <p>
+    The calculator asks Google's PageSpeed Insights to load the page in Lighthouse as a first-time mobile visitor
+    (empty cache). We record the total bytes transferred, the number of requests and the bytes by resource type, and
+    the Lighthouse audits that failed. Hosting is checked against the Green Web Foundation's dataset of verified
+    green hosts. Estimated savings come from Lighthouse's own estimates for each failed audit; for web fonts we count
+    the bytes above 100 KB (about two subsetted weights), for video all video bytes, and for the page budget the bytes
+    above 1.5 MB. The same page measured twice can differ slightly because of ads, rotating content and network conditions.
+  </p>
+
+  <h2 id="estimate">2. Estimating emissions</h2>
+  <p>
+    Bytes are converted to emissions with the Sustainable Web Design Model, version 4,<sup>{n('swdm4')}</sup> using the
+    open-source CO2.js library.<sup>{n('co2js')}</sup> The model attributes energy per gigabyte to data centres
+    (0.055 kWh operational + 0.012 embodied), networks (0.059 + 0.013) and user devices (0.080 + 0.081), 0.300 kWh/GB in total,
+    and multiplies by the global average grid intensity of 494 g CO<sub>2</sub>e/kWh. That is about
+    <strong>0.15 g per MB</strong> and 0.3 Wh per MB. For hosts verified as green, CO2.js uses a renewable intensity for the data-centre share.
+  </p>
+  <table>
+    <thead><tr><th>Rating</th><th class="num">g CO<sub>2</sub>e per view</th><th class="num">≈ transfer</th></tr></thead>
+    <tbody>
+      {RATINGS.map((r, i) => (
+        <tr><td>{r.rating}</td><td class="num">{r.max === Infinity ? `> ${RATINGS[i - 1].max}` : `≤ ${r.max}`}</td><td class="num">{r.max === Infinity ? `> ${kbFor(RATINGS[i - 1].max)} KB` : `${kbFor(r.max)} KB`}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="small">Ratings from Sustainable Web Design.<sup>{n('swdratings')}</sup> EFWA accredits pages under 0.35 g (≈ 2.4 MB) and home pages under 1 g, on verified green hosting.<sup>{n('efwaaccreditation')}</sup></p>
+
+  <h2 id="limits">3. Limits of these numbers</h2>
+  <p>
+    Bytes are a proxy for energy. Network energy is largely fixed regardless of traffic, server-side processing is not
+    counted, device energy depends on the device, and the intensities are global averages.<sup>{n('debugbear2023')}</sup>
+    Per-page models also cannot see servers that run idle all year, which is why the adviser asks about hosting and traffic.<sup>{n('koomey2015')},{n('gsfscale')}</sup>
+    Use the results as consistent indicators to compare pages and track progress, not as exact emissions.
+    EFWA's own audits cover the whole site and adjust for caching and non-green hosting, so their numbers will differ somewhat.<sup>{n('efwaprocess')}</sup>
+  </p>
+
+  <h2 id="adviser">4. How the adviser decides</h2>
+  <p>
+    The adviser is a decision tree. Measurement is deterministic. At each of four questions, your free-text answer is
+    sent to <strong>Jev</strong>, TypeSafe's decision model, through OpenRouter's Decisions API. Jev returns which of the
+    written options your answer matches and how confident it is; it does not write text.<sup>{n('jevdocs')}</sup>
+    If its confidence is below 60%, the adviser asks you to choose instead of guessing; Jev's probabilities have been
+    found to be well calibrated, which makes this kind of abstaining reliable.<sup>{n('deusser2026')}</sup>
+  </p>
+  <p>
+    For the plan, one request asks Jev, for each candidate fix, whether it applies (a yes/no probability) and how high its
+    priority is (a three-level rubric), given the measured facts and your answers. Fixes with a probability of at least 50%
+    are ranked by that priority, their impact weight and the measured savings. Every sentence in the plan comes from the
+    reviewed fix library below. If the decision model is unavailable, the plan falls back to the measured issues only.
+  </p>
+  <p>
+    Why not a chatbot? Generating text uses on average about 23 times more energy than classifying it in comparable
+    models,<sup>{n('luccioni2024')}</sup> and a generative model can invent advice that is in no guideline. A typical
+    chatbot prompt uses about 0.24 Wh,<sup>{n('elsworth2025')}</sup> the energy of transferring about 0.8 MB.
+  </p>
+
+  <h2 id="meter">5. The meter</h2>
+  <p>
+    The meter at the bottom of every page adds up the bytes your browser actually transferred during this visit
+    (Resource Timing API; files served from cache count as zero) and converts them at 0.15 g per MB. It also counts the
+    adviser's tokens. TypeSafe does not publish Jev's energy per token, so we show tokens rather than invent a figure.
+    This site is static HTML with no web fonts, trackers or cookies, runs in a low-carbon Google Cloud region, and
+    scales to zero when nobody is using it.
+  </p>
+
+  <h2 id="library">6. The fix library</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Fix</th><th>Effort</th><th>Impact</th></tr></thead>
+    <tbody>
+      {library.fixes.map((f) => <tr><td>{f.id}</td><td>{f.title}</td><td>{f.effort}</td><td>{f.impact}</td></tr>)}
+    </tbody>
+  </table>
+  <p class="small">Ratings are qualitative judgements from the cited sources, documented in the project's research paper.</p>
+
+  <Sources keys={refs} />
+</Base>

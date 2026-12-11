@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Calculator" description="Measure the data transfer and estimated carbon emissions of any web page, against EFWA's limits.">
+  <h1>How much carbon does a page emit?</h1>
+  <p class="lead">Enter the address of any public web page. The measurement takes 15–40 seconds.</p>
+
+  <form id="audit" class="row" novalidate>
+    <label for="url" class="skip">Website address</label>
+    <input id="url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="e.g. www.ksu.edu.sa" required />
+    <button type="submit">Measure</button>
+  </form>
+  <p id="status" class="note" role="status" hidden></p>
+
+  <section id="result" class="result" hidden></section>
+  <p id="next" hidden><a class="button" id="plan-link" href="/adviser">Get a fix plan for this site →</a></p>
+
+  <h2>What the numbers mean</h2>
+  <p>
+    We load the page as a first-time mobile visitor using Google's Lighthouse, count every byte transferred, and
+    convert bytes to emissions with the Sustainable Web Design Model v4 at the global average grid intensity.
+    The rating runs from A+ (under 0.04 g) to F (over 0.36 g). The Eco-Friendly Web Alliance accredits sites whose
+    pages stay under 0.35 g, with home pages under 1 g, on verified green hosting.
+    These are consistent estimates for comparison, not exact measurements. <a href="/methodology">Full method</a>.
+  </p>
+
+  <script>
+    import { factsHtml, post, type Facts, type Issue } from '../lib/client';
+
+    const form = document.getElementById('audit') as HTMLFormElement;
+    const input = document.getElementById('url') as HTMLInputElement;
+    const status = document.getElementById('status')!;
+    const result = document.getElementById('result')!;
+    const next = document.getElementById('next')!;
+    const link = document.getElementById('plan-link') as HTMLAnchorElement;
+    const button = form.querySelector('button')!;
+
+    const preset = new URLSearchParams(location.search).get('url');
+    if (preset) input.value = preset;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = input.value.trim();
+      if (!url) return input.focus();
+      button.disabled = true;
+      result.hidden = next.hidden = true;
+      status.hidden = false;
+      status.textContent = 'Measuring… this usually takes 15–40 seconds.';
+      try {
+        const r = await post<{ facts: Facts; issues: Issue[] }>('/api/audit', { url });
+        result.innerHTML = factsHtml(r.facts, r.issues);
+        result.hidden = false;
+        link.href = `/adviser?url=${encodeURIComponent(r.facts.url)}`;
+        next.hidden = false;
+        status.hidden = true;
+        history.replaceState(null, '', `?url=${encodeURIComponent(url)}`);
+      } catch (err) {
+        status.textContent = (err as Error).message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</Base>
