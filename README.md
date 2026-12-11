@@ -120,14 +120,16 @@ Future 17 Challenge, with Shane Herath (Chair, Eco-Friendly Web Alliance).
 Mentors: Lucy Tawidian (American University of Sharjah) and Ulviyya
 Mirzayeva (Baku State University).
 
-- Anas Alhamdan
-- Dalia Maeroff
-- Karabo Phenya
-- Kelly Jessica Hirwa
-- Metehan Çalışkan
-- Mishari Albuhairi
-- Nefise Nur Yıldız
-- Shahd Alqurashi
+Future 17 Team 36:
+
+- Anas Alhamdan, King Saud University
+- Dalia Maeroff, Arizona State University
+- Karabo Phenya, Stellenbosch University
+- Kelly Jessica Hirwa, Arizona State University
+- Metehan Çalışkan, Istanbul Technical University
+- Mishari Albuhairi, King Saud University
+- Nefise Nur Yıldız, Istanbul Technical University
+- Shahd Alqurashi, King Saud University
 
 Individual contributions are listed in the paper's author contributions
 statement.
