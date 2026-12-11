@@ -88,10 +88,9 @@ export function findIssues(audits: Audits, bytesByType: Record<string, number>, 
       found = true;
       savings = Math.max(savings, (bytesByType.Font ?? 0) - 100_000);
     }
-    if (fix.id === 'F09' && transferBytes > 1_500_000) {
-      found = true;
-      savings = Math.max(savings, transferBytes - 1_500_000);
-    }
+    // A budget keeps pages light but saves nothing by itself; counting the
+    // bytes above 1.5 MB would double-count the other fixes.
+    if (fix.id === 'F09' && transferBytes > 1_500_000) found = true;
     if (found) issues.push({ fixId: fix.id, audits: hit, savingsBytes: Math.round(savings) });
   }
   return issues;

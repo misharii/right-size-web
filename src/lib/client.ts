@@ -32,7 +32,7 @@ export interface Facts {
   url: string; finalUrl: string; host: string; isHome: boolean;
   transferBytes: number; requests: number; bytesByType: Record<string, number>;
   grams: number; rating: string; efwaLimit: number; underLimit: boolean;
-  green: boolean | null; greenHostedBy: string | null; measuredAt: string;
+  green: boolean | null; greenHostedBy: string | null; measuredAt: string; lighthouseVersion?: string;
 }
 export interface Issue { fixId: string; savingsBytes: number }
 

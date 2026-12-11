@@ -18,8 +18,7 @@ const kbFor = (g: number) => Math.round((g / 0.1482) * 1000);
     (empty cache). We record the total bytes transferred, the number of requests and the bytes by resource type, and
     the Lighthouse audits that failed. Hosting is checked against the Green Web Foundation's dataset of verified
     green hosts. Estimated savings come from Lighthouse's own estimates for each failed audit; for web fonts we count
-    the bytes above 100 KB (about two subsetted weights), for video all video bytes, and for the page budget the bytes
-    above 1.5 MB. The same page measured twice can differ slightly because of ads, rotating content and network conditions.
+    the bytes above 100 KB (about two subsetted weights), and for video all video bytes. Savings of different fixes overlap and are not added together. The same page measured twice can differ slightly because of ads, rotating content and network conditions.
   </p>
 
   <h2 id="estimate">2. Estimating emissions</h2>
@@ -78,7 +77,16 @@ const kbFor = (g: number) => Math.round((g / 0.1482) * 1000);
     scales to zero when nobody is using it.
   </p>
 
-  <h2 id="library">6. The fix library</h2>
+  <h2 id="report">6. The PDF report</h2>
+  <p>
+    After a measurement or a fix plan you can download a report. It is built in your browser from the results already on
+    the page and saved with the browser's own "Save as PDF", so no PDF software is downloaded and the server does no extra
+    work. It contains the measurement, where the bytes go, the issues, the estimated effect of the image and video quick wins,
+    an optional yearly estimate from your monthly page views, the fix plan if you used the adviser, and the method and its limits.
+    Nothing is stored. The report is an independent estimate, not an EFWA audit or accreditation.
+  </p>
+
+  <h2 id="library">7. The fix library</h2>
   <table>
     <thead><tr><th>ID</th><th>Fix</th><th>Effort</th><th>Impact</th></tr></thead>
     <tbody>

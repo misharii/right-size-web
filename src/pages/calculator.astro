@@ -13,6 +13,12 @@ import Base from '../layouts/Base.astro';
   <p id="status" class="note" role="status" hidden></p>
 
   <section id="result" class="result" hidden></section>
+  <div class="report-tools" id="report-tools" hidden>
+    <label for="views">Monthly page views <span class="small">(optional, for a yearly estimate)</span></label>
+    <input id="views" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 50000" />
+    <button type="button" id="report-btn">Download PDF report</button>
+    <span class="small">Opens your browser's print dialog: choose “Save as PDF”.</span>
+  </div>
   <p id="next" hidden><a class="button" id="plan-link" href="/adviser">Get a fix plan for this site →</a></p>
 
   <h2>What the numbers mean</h2>
@@ -26,6 +32,7 @@ import Base from '../layouts/Base.astro';
 
   <script>
     import { factsHtml, post, type Facts, type Issue } from '../lib/client';
+    import { printReport } from '../lib/report';
 
     const form = document.getElementById('audit') as HTMLFormElement;
     const input = document.getElementById('url') as HTMLInputElement;
@@ -34,6 +41,12 @@ import Base from '../layouts/Base.astro';
     const next = document.getElementById('next')!;
     const link = document.getElementById('plan-link') as HTMLAnchorElement;
     const button = form.querySelector('button')!;
+    const tools = document.getElementById('report-tools')!;
+    const views = document.getElementById('views') as HTMLInputElement;
+    let last: { facts: Facts; issues: Issue[] } | null = null;
+    document.getElementById('report-btn')!.addEventListener('click', () => {
+      if (last) printReport({ ...last, monthlyViews: Number(views.value) || undefined });
+    });
 
     const preset = new URLSearchParams(location.search).get('url');
     if (preset) input.value = preset;
@@ -43,13 +56,15 @@ import Base from '../layouts/Base.astro';
       const url = input.value.trim();
       if (!url) return input.focus();
       button.disabled = true;
-      result.hidden = next.hidden = true;
+      result.hidden = next.hidden = tools.hidden = true;
       status.hidden = false;
       status.textContent = 'Measuring… this usually takes 15–40 seconds.';
       try {
         const r = await post<{ facts: Facts; issues: Issue[] }>('/api/audit', { url });
         result.innerHTML = factsHtml(r.facts, r.issues);
         result.hidden = false;
+        last = r;
+        tools.hidden = false;
         link.href = `/adviser?url=${encodeURIComponent(r.facts.url)}`;
         next.hidden = false;
         status.hidden = true;

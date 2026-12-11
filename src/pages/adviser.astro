@@ -33,12 +33,19 @@ import tree from '../data/tree.json';
     <p id="plan-note" class="note small" hidden></p>
     <ol id="plan-list" class="plan"></ol>
     <p id="plan-usage" class="small"></p>
+    <div class="report-tools" id="report-tools" hidden>
+    <label for="views">Monthly page views <span class="small">(optional, for a yearly estimate)</span></label>
+    <input id="views" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 50000" />
+    <button type="button" id="report-btn">Download PDF report</button>
+    <span class="small">Opens your browser's print dialog: choose “Save as PDF”.</span>
+  </div>
     <p><button type="button" class="ghost" id="restart">Start again</button></p>
   </section>
 
   <script type="application/json" id="tree-data" set:html={JSON.stringify(tree.nodes)}></script>
   <script>
     import { esc, factsHtml, grams, kb, post, type Facts, type Issue } from '../lib/client';
+    import { printReport } from '../lib/report';
 
     type Node = { id: string; question: string; placeholder: string; clarify: string; skipIf?: string; options: Record<string, string>; labels: Record<string, string> };
     type Decision = { option: string | null; confidence: number; clarify: boolean };
@@ -55,6 +62,8 @@ import tree from '../data/tree.json';
     const text = $('text') as HTMLTextAreaElement;
 
     let url = '';
+    let audit: { facts: Facts; issues: Issue[] } | null = null;
+    let lastPlan: Plan | null = null;
     let queue: Node[] = [];
     let current: Node | null = null;
     const answers: Record<string, string> = {};
@@ -124,6 +133,7 @@ import tree from '../data/tree.json';
       try {
         const r = await post<{ facts: Facts; issues: Issue[] }>('/api/audit', { url });
         url = r.facts.url;
+        audit = r;
         $('facts').innerHTML = factsHtml(r.facts, r.issues);
         ($('facts-box') as HTMLDetailsElement).hidden = false;
         status.textContent = `Measured: ${grams(r.facts.grams)} g CO₂e per view (rating ${r.facts.rating}), ${kb(r.facts.transferBytes)}. Now a few questions.`;
@@ -168,6 +178,8 @@ import tree from '../data/tree.json';
     }
 
     function renderPlan(plan: Plan) {
+      lastPlan = plan;
+      ($('report-tools') as HTMLElement).hidden = false;
       const list = $('plan-list');
       list.innerHTML = plan.items
         .map((i) => {
@@ -189,6 +201,10 @@ import tree from '../data/tree.json';
       $('plan').hidden = false;
       $('plan').scrollIntoView({ block: 'start' });
     }
+
+    $('report-btn').addEventListener('click', () => {
+      if (audit) printReport({ ...audit, plan: lastPlan ?? undefined, monthlyViews: Number(($('views') as HTMLInputElement).value) || undefined });
+    });
 
     $('restart').addEventListener('click', () => location.assign(`/adviser?url=${encodeURIComponent(url)}`));
   </script>

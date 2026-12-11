@@ -108,3 +108,34 @@ ol.refs { font-size: 0.9rem; }
 ol.refs li { margin-bottom: 0.35rem; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---- PDF report (printed with the browser's "Save as PDF") ---- */
+#report-root { display: none; }
+.report-tools { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; margin: 1rem 0; }
+.report-tools input { flex: 0 1 12rem; }
+@media print {
+  @page { size: A4; margin: 16mm 15mm; }
+  :root { color-scheme: light; --fg: #111; --muted: #555; --line: #ccc; --bg: #fff; --card: #fff; --accent: #19486a; }
+  #report-root, #report-root h1, #report-root strong { color: #111; }
+  body { background: #fff; color: #111; font-size: 10.5pt; line-height: 1.45; }
+  body > *:not(#report-root) { display: none !important; }
+  #report-root { display: block; }
+  #report-root a { color: #111; }
+  #report-root h1 { font-size: 20pt; margin: 4mm 0 1mm; }
+  #report-root h2 { font-size: 12.5pt; margin: 6mm 0 2mm; color: #19486a; break-after: avoid; }
+  #report-root p, #report-root li { orphans: 3; widows: 3; }
+  .r-head { display: flex; justify-content: space-between; border-bottom: 1.5pt solid #19486a; padding-bottom: 2mm; }
+  .r-muted { color: #555; }
+  .r-small { font-size: 9pt; color: #333; }
+  .r-note { border-left: 2pt solid #999; padding-left: 3mm; }
+  .r-summary { width: 100%; border-collapse: collapse; margin: 4mm 0; break-inside: avoid; }
+  .r-summary th, .r-summary td { text-align: left; vertical-align: top; padding: 1.5mm 2mm; border-bottom: 0.5pt solid #ccc; }
+  .r-summary th { width: 42%; font-weight: 600; color: #333; }
+  .r-bars { display: grid; gap: 1.2mm; break-inside: avoid; }
+  .r-bars div { display: grid; grid-template-columns: 28mm 1fr 32mm; gap: 3mm; align-items: center; }
+  .r-bars i { display: block; height: 3mm; background: #19486a; min-width: 1px;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .r-bars span:last-child { text-align: right; color: #444; }
+  .r-plan li { margin-bottom: 3mm; break-inside: avoid; }
+  .r-foot { margin-top: 8mm; padding-top: 2mm; border-top: 0.5pt solid #ccc; }
+}
