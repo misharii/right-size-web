@@ -52,20 +52,16 @@ _Avoid_: chat, conversation
 One step of the tree: a plain-language question with a fixed set of described options.
 
 **Option**:
-One described answer of a question node, to which the visitor's free-text answer is matched.
-
-**Clarifying question**:
-What the adviser asks instead of choosing when the decision model's confidence is too low.
+One described answer of a question node; the visitor picks one.
 
 **Fix plan**:
 The ranked list of applicable fixes, with who should do each and its estimated saving.
 _Avoid_: report, results
 
-**Decision**:
-A decision model's answer to one typed question (choice, yes/no, or score) with its probabilities; never generated text.
-_Avoid_: completion, response
+**Decision rule**:
+A fixed condition on the visitor's answers or the page facts that switches a hosting or idle-server fix on; published in the paper's Appendix F.
 
 ## Disclosure
 
 **Meter**:
-The always-visible display of the current visit's data transfer, its emissions and the adviser's tokens.
+The always-visible display of the current visit's data transfer, and its emissions.

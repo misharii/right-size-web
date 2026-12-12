@@ -1,11 +1,9 @@
 {
-  "_comment": "Question nodes of the adviser (paper, Appendix F). Jev matches the visitor's free-text answer to one option per node. 'skipIf' names a page fact that makes the node unnecessary.",
+  "_comment": "Question nodes of the adviser (paper, Appendix F). The visitor picks one option per node; 'options' are shown as hints. 'skipIf' names a page fact that makes the node unnecessary.",
   "nodes": [
     {
       "id": "maintainer",
       "question": "Who looks after the website day to day?",
-      "placeholder": "e.g. our communications office edits pages, IT runs the server",
-      "clarify": "Sorry, I could not tell who maintains the site. Which of these is closest?",
       "options": {
         "content_team": "Only non-technical staff such as a communications or marketing team edit the pages; there is no developer",
         "in_house_devs": "The organisation has its own developers or IT staff who change the code and servers",
@@ -22,9 +20,7 @@
     {
       "id": "hosting",
       "question": "Where is the website hosted?",
-      "placeholder": "e.g. on servers in our own data centre / on AWS / I don't know",
       "skipIf": "green",
-      "clarify": "I am not sure where the site is hosted. Which of these is closest?",
       "options": {
         "on_premise": "Servers owned and run by the organisation itself, in its own building or data centre",
         "shared": "A shared web-hosting plan bought from a hosting company",
@@ -41,8 +37,6 @@
     {
       "id": "traffic",
       "question": "How does the number of visitors change over time?",
-      "placeholder": "e.g. busy at the start of term, quiet in summer",
-      "clarify": "I could not tell how traffic varies. Which of these is closest?",
       "options": {
         "steady": "Visitors arrive at a fairly steady rate all day and all year",
         "working_hours": "Most visits happen during working hours, term time or the week, and it is quiet at night, weekends or holidays",
@@ -59,8 +53,6 @@
     {
       "id": "test_copies",
       "question": "Are there test or staging copies of the site, and do they run all the time?",
-      "placeholder": "e.g. we have a staging server that is always on",
-      "clarify": "I could not tell whether test copies run all the time. Which of these is closest?",
       "options": {
         "always_on": "There are test, staging or development copies that run all the time, including nights and weekends",
         "managed": "Test copies are switched off when not used, started on demand, or do not exist",

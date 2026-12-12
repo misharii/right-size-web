@@ -7,7 +7,7 @@
 #     bash infra/bootstrap.sh
 #
 # Secrets are NOT passed here. Add them afterwards:
-#   printf %s "$KEY" | gcloud secrets versions add openrouter-api-key --data-file=-
+#   printf %s "$KEY" | gcloud secrets versions add pagespeed-api-key --data-file=-
 # ============================================================
 set -euo pipefail
 
@@ -61,7 +61,7 @@ gcloud iam service-accounts add-iam-policy-binding "${RUN_SA_EMAIL}" \
   --member="serviceAccount:${DEPLOY_SA_EMAIL}" --role=roles/iam.serviceAccountUser >/dev/null
 
 # 5) Secrets (empty containers; values are added by hand)
-for S in openrouter-api-key pagespeed-api-key; do
+for S in pagespeed-api-key; do
   gcloud secrets describe "${S}" >/dev/null 2>&1 || \
     gcloud secrets create "${S}" --replication-policy=user-managed --locations="${REGION}"
   gcloud secrets add-iam-policy-binding "${S}" \

@@ -90,8 +90,8 @@ const maxGrams = Math.max(...self.pages.map((p) => p.grams));
       and running the adviser.</li>
     <li><strong>No browser farm:</strong> measurements run on Google's PageSpeed Insights service, which already runs Lighthouse, so we
       host no headless browser of our own.</li>
-    <li><strong>A decision model, not a chatbot:</strong> the adviser uses Jev through OpenRouter to choose among written options. It generates
-      no text, and a whole session uses about 3,800 input tokens.</li>
+    <li><strong>Rules, not AI:</strong> the adviser picks fixes with fixed, published rules from a reviewed library. No AI model is called,
+      so it adds no model energy or cost, and the same answers always give the same plan.</li>
     <li><strong>Lean pages:</strong> system fonts, no web fonts, no images except a 146-byte icon, no cookies, no analytics, no trackers.</li>
     <li><strong>A budget that cannot drift:</strong> every change is checked by continuous integration, which fails if any page with its CSS and
       JavaScript is over 272 KB (rating A+). Deploys use short-lived credentials (Workload Identity Federation), with no stored keys.</li>

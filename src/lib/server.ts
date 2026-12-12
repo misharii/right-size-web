@@ -2,9 +2,7 @@
 
 export function config() {
   return {
-    openrouterKey: process.env.OPENROUTER_API_KEY ?? '',
     pagespeedKey: process.env.PAGESPEED_API_KEY ?? '',
-    jevModel: process.env.JEV_MODEL || 'typesafe/jev-1.14',
   };
 }
 
@@ -17,7 +15,7 @@ export function json(data: unknown, status = 200): Response {
 
 export function clientIp(request: Request, fallback: string): string {
   const fwd = request.headers.get('x-forwarded-for');
-  return (fwd ? fwd.split(',')[0] : fallback).trim();
+  return (fwd ? fwd.split(',').at(-1)! : fallback).trim();
 }
 
 /** Fixed-window limiter per key. In memory: resets when the instance scales to zero. */

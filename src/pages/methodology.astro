@@ -4,7 +4,7 @@ import Sources from '../components/Sources.astro';
 import library from '../data/fixes.json';
 import { RATINGS } from '../lib/swdm';
 
-const refs = ['swdm4', 'co2js', 'swdratings', 'efwaprocess', 'efwaaccreditation', 'debugbear2023', 'jevdocs', 'deusser2026', 'luccioni2024', 'elsworth2025', 'koomey2015', 'gsfscale'];
+const refs = ['swdm4', 'co2js', 'swdratings', 'efwaprocess', 'efwaaccreditation', 'debugbear2023', 'luccioni2024', 'elsworth2025', 'koomey2015', 'gsfscale'];
 const n = (k: string) => refs.indexOf(k) + 1;
 const kbFor = (g: number) => Math.round((g / 0.1482) * 1000);
 ---
@@ -27,7 +27,10 @@ const kbFor = (g: number) => Math.round((g / 0.1482) * 1000);
     open-source CO2.js library.<sup>{n('co2js')}</sup> The model attributes energy per gigabyte to data centres
     (0.055 kWh operational + 0.012 embodied), networks (0.059 + 0.013) and user devices (0.080 + 0.081), 0.300 kWh/GB in total,
     and multiplies by the global average grid intensity of 494 g CO<sub>2</sub>e/kWh. That is about
-    <strong>0.15 g per MB</strong> and 0.3 Wh per MB. For hosts verified as green, CO2.js uses a renewable intensity for the data-centre share.
+    <strong>0.15 g per MB</strong> and 0.3 Wh per MB. We apply no reduction for green hosting: the Green Web Foundation check
+    often sees a content-delivery network rather than the site's own servers, so every page is compared on the same
+    terms and hosting is reported as a separate fact. (With CO2.js's green-hosting option, verified green sites would show
+    about 18% less, the data-centre operational share.)
   </p>
   <table>
     <thead><tr><th>Rating</th><th class="num">g CO<sub>2</sub>e per view</th><th class="num">≈ transfer</th></tr></thead>
@@ -50,29 +53,35 @@ const kbFor = (g: number) => Math.round((g / 0.1482) * 1000);
 
   <h2 id="adviser">4. How the adviser decides</h2>
   <p>
-    The adviser is a decision tree. Measurement is deterministic. At each of four questions, your free-text answer is
-    sent to <strong>Jev</strong>, TypeSafe's decision model, through OpenRouter's Decisions API. Jev returns which of the
-    written options your answer matches and how confident it is; it does not write text.<sup>{n('jevdocs')}</sup>
-    If its confidence is below 60%, the adviser asks you to choose instead of guessing; Jev's probabilities have been
-    found to be well calibrated, which makes this kind of abstaining reliable.<sup>{n('deusser2026')}</sup>
+    The adviser uses fixed, published rules; no AI model is involved, and the same answers always give the same plan.
+    Page fixes come from the measurement: a fix is listed when Lighthouse (or, for fonts, a byte check) finds the
+    matching issue on the page. You then answer four multiple-choice questions (who maintains the site, where it is
+    hosted, how traffic varies, and whether test copies run all the time); the hosting question is skipped when green
+    hosting is already verified. The answers switch on the hosting and idle-server fixes:
+  </p>
+  <ul>
+    <li><strong>Green hosting (F10):</strong> green hosting could not be verified.</li>
+    <li><strong>Right-size servers (F11):</strong> the organisation runs its own or cloud servers (not shared hosting or a managed platform) and traffic is not steady.</li>
+    <li><strong>Scale to zero (F12):</strong> as above, and traffic is very low or comes in event peaks.</li>
+    <li><strong>Shut down test copies (F13):</strong> test copies run all the time, or you don't know.</li>
+    <li><strong>Switch off unused servers (F14):</strong> own servers or unknown hosting, or very low traffic.</li>
+    <li><strong>Re-audit (F15):</strong> always listed, last.</li>
+  </ul>
+  <p>
+    Fixes are ranked by the library's impact weight plus the measured savings, and each one says why it was listed.
+    Every sentence in the plan comes from the reviewed fix library below.
   </p>
   <p>
-    For the plan, one request asks Jev, for each candidate fix, whether it applies (a yes/no probability) and how high its
-    priority is (a three-level rubric), given the measured facts and your answers. Fixes with a probability of at least 50%
-    are ranked by that priority, their impact weight and the measured savings. Every sentence in the plan comes from the
-    reviewed fix library below. If the decision model is unavailable, the plan falls back to the measured issues only.
-  </p>
-  <p>
-    Why not a chatbot? Generating text uses on average about 23 times more energy than classifying it in comparable
-    models,<sup>{n('luccioni2024')}</sup> and a generative model can invent advice that is in no guideline. A typical
-    chatbot prompt uses about 0.24 Wh,<sup>{n('elsworth2025')}</sup> the energy of transferring about 0.8 MB.
+    Why no AI? The four questions have fixed options, so there is nothing to interpret. A generative model would add
+    energy (generating text uses roughly 20 times more energy than classifying it<sup>{n('luccioni2024')}</sup>; a
+    median Gemini text prompt uses about 0.24 Wh,<sup>{n('elsworth2025')}</sup> the energy of transferring about 0.8 MB),
+    cost and a risk of inventing advice that is in no guideline.
   </p>
 
   <h2 id="meter">5. The meter</h2>
   <p>
     The meter at the bottom of every page adds up the bytes your browser actually transferred during this visit
-    (Resource Timing API; files served from cache count as zero) and converts them at 0.15 g per MB. It also counts the
-    adviser's tokens. TypeSafe does not publish Jev's energy per token, so we show tokens rather than invent a figure.
+    (Resource Timing API; files served from cache count as zero) and converts them at 0.15 g per MB.
     This site is static HTML with no web fonts, trackers or cookies, runs in a low-carbon Google Cloud region, and
     scales to zero when nobody is using it.
   </p>

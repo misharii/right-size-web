@@ -19,7 +19,7 @@ export interface ReportPlanItem {
 export interface ReportInput {
   facts: Facts;
   issues: Issue[];
-  plan?: { items: ReportPlanItem[]; model: string | null; usage: { input_tokens: number } | null; note: string | null };
+  plan?: { items: ReportPlanItem[] };
   monthlyViews?: number;
   /** Site address for links; defaults to the current page's origin. */
   origin?: string;
@@ -51,9 +51,9 @@ export function quickWins(facts: Facts, issues: Issue[]) {
 function meter() {
   try {
     const m = JSON.parse(sessionStorage.getItem('rs-meter') || '{}');
-    return { bytes: (m.prev || 0) + (m.page || 0), tokens: m.tok || 0 };
+    return { bytes: (m.prev || 0) + (m.page || 0) };
   } catch {
-    return { bytes: 0, tokens: 0 };
+    return { bytes: 0 };
   }
 }
 
@@ -80,8 +80,8 @@ function shotAndMedia(f: Facts): string {
 
 const METHOD = `<h2>Method and limits</h2>
   <p class="r-small">Bytes are converted to energy with fixed intensities for data centres, networks and devices (0.300 kWh/GB)
-  and multiplied by the global average grid intensity (494 g CO<sub>2</sub>e/kWh), about 0.15 g per MB; for verified green hosts
-  CO2.js uses a renewable intensity for the data-centre share. Savings are Lighthouse's own estimates. Bytes are a proxy for energy:
+  and multiplied by the global average grid intensity (494 g CO<sub>2</sub>e/kWh), about 0.15 g per MB. No reduction is applied for
+  green hosting, because the check often sees a content-delivery network rather than the origin servers; hosting is reported separately. Savings are Lighthouse's own estimates. Bytes are a proxy for energy:
   server-side processing and idle servers are not counted, and the same page measured twice can differ. Use these figures to compare
   pages and track progress, not as exact emissions.
   <strong>This is an independent estimate, not an EFWA audit or accreditation.</strong></p>
@@ -111,7 +111,6 @@ export function reportHtml(input: ReportInput): string {
 
   const planHtml = plan
     ? `<h2>Fix plan</h2>
-      ${plan.note ? `<p class="r-note">${esc(plan.note)}</p>` : ''}
       <ol class="r-plan">${plan.items
         .map(
           (i) => `<li><strong>${esc(i.title)}</strong> <span class="r-muted">(${esc(i.id)} · effort ${esc(i.effort)} · impact ${esc(i.impact)}${
@@ -121,7 +120,7 @@ export function reportHtml(input: ReportInput): string {
         )
         .join('')}</ol>
       <p class="r-muted">Savings of different fixes overlap and cannot be added together.</p>
-      ${plan.model && plan.usage ? `<p class="r-muted">Fixes chosen by the decision model ${esc(plan.model)} from a reviewed library (${plan.usage.input_tokens.toLocaleString('en')} input tokens; no text generated).</p>` : ''}`
+      <p class="r-muted">Fixes chosen by Right-Size's published rules from a reviewed library; no AI model was used.</p>`
     : `<h2>Fix plan</h2><p>For a ranked plan that also covers hosting and idle servers, use the adviser: <a href="${esc(origin)}/adviser?url=${encodeURIComponent(f.url)}">${esc(origin)}/adviser</a>.</p>`;
 
   return `
@@ -174,8 +173,7 @@ export function reportHtml(input: ReportInput): string {
 
   <footer class="r-foot r-small">
     Measure again: ${esc(origin)}/calculator?url=${encodeURIComponent(f.url)}<br>
-    ${input.footerNote ? esc(input.footerNote) : `The visit that produced this report transferred ${esc(kb(m.bytes))} (about ${esc(grams((m.bytes * 0.3 * 494) / 1e9))} g CO<sub>2</sub>e)
-    and used ${m.tokens.toLocaleString('en')} decision-model tokens.`} Right-Size: ${esc(origin)}
+    ${input.footerNote ? esc(input.footerNote) : `The visit that produced this report transferred ${esc(kb(m.bytes))} (about ${esc(grams((m.bytes * 0.3 * 494) / 1e9))} g CO<sub>2</sub>e).`} Right-Size: ${esc(origin)}
   </footer>`;
 }
 

@@ -46,8 +46,7 @@ const nav = [
       <div class="wrap">
         <p id="meter" class="meter" aria-live="polite">
           <strong>This visit:</strong> <span data-m="kb">–</span> transferred ·
-          <span data-m="g">–</span> g CO<sub>2</sub>e ·
-          adviser <span data-m="tok">0</span> tokens
+          <span data-m="g">–</span> g CO<sub>2</sub>e
           <a href="/methodology#meter">How is this measured?</a>
         </p>
         <p class="small">
@@ -63,16 +62,18 @@ const nav = [
       const G_PER_BYTE = (0.3 * 494) / 1e9;
       const KEY = 'rs-meter';
       const el = (k: string) => document.querySelector<HTMLElement>(`#meter [data-m="${k}"]`)!;
-      type M = { prev: number; page: number; tok: number; nav: string };
+      type M = { prev: number; page: number; nav: string };
       const navId = String(performance.timeOrigin);
-      let m: M = JSON.parse(sessionStorage.getItem(KEY) || '{"prev":0,"page":0,"tok":0,"nav":""}');
-      if (m.nav !== navId) m = { prev: m.prev + m.page, page: 0, tok: m.tok, nav: navId };
+      let m: M = { prev: 0, page: 0, nav: '' };
+      try {
+        m = { ...m, ...JSON.parse(sessionStorage.getItem(KEY) || '{}') };
+      } catch {}
+      if (m.nav !== navId) m = { prev: m.prev + m.page, page: 0, nav: navId };
       const save = () => sessionStorage.setItem(KEY, JSON.stringify(m));
       const render = () => {
         const bytes = m.prev + m.page;
         el('kb').textContent = bytes < 1e6 ? `${(bytes / 1024).toFixed(0)} KB` : `${(bytes / 1e6).toFixed(2)} MB`;
         el('g').textContent = (bytes * G_PER_BYTE).toFixed(bytes * G_PER_BYTE < 0.01 ? 4 : 3);
-        el('tok').textContent = m.tok.toLocaleString('en');
       };
       const add = (list: PerformanceEntryList) => {
         for (const e of list) m.page += (e as PerformanceResourceTiming).transferSize || 0;
@@ -85,11 +86,6 @@ const nav = [
       } catch {
         render();
       }
-      window.addEventListener('rs:usage', (ev) => {
-        m.tok += Number((ev as CustomEvent).detail?.input_tokens || 0) + Number((ev as CustomEvent).detail?.output_tokens || 0);
-        save();
-        render();
-      });
     </script>
   </body>
 </html>

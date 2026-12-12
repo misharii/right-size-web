@@ -44,6 +44,23 @@ export interface AuditResult {
   issues: Issue[];
 }
 
+/**
+ * Drop credentials from a third-party URL before it is stored or shown: pages
+ * embed API keys and signed tokens in image URLs (for example Google Maps
+ * tiles), and republishing them trips secret scanners.
+ */
+export function redactUrl(raw: string): string {
+  try {
+    const u = new URL(raw);
+    for (const name of [...u.searchParams.keys()]) {
+      if (/key|token|sig|signature|auth|secret|session|password|credential|policy/i.test(name)) u.searchParams.set(name, 'REDACTED');
+    }
+    return u.href.replace(/AIza[0-9A-Za-z_-]{35}/g, 'REDACTED');
+  } catch {
+    return raw.replace(/AIza[0-9A-Za-z_-]{35}/g, 'REDACTED');
+  }
+}
+
 export class AuditError extends Error {
   constructor(message: string, readonly status = 400) {
     super(message);
@@ -169,7 +186,7 @@ export async function auditPage(input: string, apiKey?: string): Promise<AuditRe
   const media = new Map<string, MediaItem>();
   for (const r of items) {
     if ((r.resourceType !== 'Image' && r.resourceType !== 'Media') || !/^https?:/.test(String(r.url))) continue;
-    const url = String(r.url).slice(0, 2048);
+    const url = redactUrl(String(r.url)).slice(0, 2048);
     const m = media.get(url) ?? { url, type: String(r.resourceType), bytes: 0 };
     m.bytes += Number(r.transferSize) || 0;
     media.set(url, m);
@@ -180,7 +197,7 @@ export async function auditPage(input: string, apiKey?: string): Promise<AuditRe
   const finalUrl = new URL(lh.finalDisplayedUrl ?? lh.finalUrl ?? url.href);
   // The root, a language home such as /en, /ar or /pt-br, or index.html.
   const isHome = finalUrl.pathname.replace(/\/([a-z]{2}(-[a-z]{2})?|index\.\w+)?\/?$/i, '') === '';
-  const grams = gramsForBytes(transferBytes, gc.green === true);
+  const grams = gramsForBytes(transferBytes);
   const efwaLimit = isHome ? EFWA_HOME_LIMIT : EFWA_PAGE_LIMIT;
 
   const result: AuditResult = {

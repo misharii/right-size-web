@@ -70,7 +70,7 @@ const universities = pilot.universities.map((u) => {
 const all = universities.flatMap((u) => u.pages);
 const out = {
   measuredAt: all.map((p) => p.measuredAt).sort().at(-1),
-  method: 'Right-Size calculator, site mode: up to 10 pages per site (home-page links and sitemap, at most two per section; duplicates replaced); one PageSpeed Insights run per page, mobile, first visit; CO2.js SWDM v4, global grid',
+  method: 'Right-Size calculator, site mode: up to 10 pages per site (home-page links and sitemap, at most two per section; duplicates replaced); one PageSpeed Insights run per page, mobile, first visit; CO2.js SWDM v4, global grid, no green-hosting adjustment',
   totals: {
     pages: all.length,
     overLimit: all.filter((p) => !p.underLimit).length,

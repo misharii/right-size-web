@@ -48,5 +48,5 @@ jobs:
             --min-instances 0 --max-instances 2 \
             --cpu 1 --memory 512Mi --cpu-throttling --concurrency 80 \
             --timeout 120 \
-            --set-env-vars "JEV_MODEL=typesafe/jev-1.14" \
-            --set-secrets "OPENROUTER_API_KEY=openrouter-api-key:latest,PAGESPEED_API_KEY=pagespeed-api-key:latest"
+            --remove-env-vars JEV_MODEL \
+            --set-secrets "PAGESPEED_API_KEY=pagespeed-api-key:latest"

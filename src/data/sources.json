@@ -9,28 +9,28 @@
   "author": "Freitag, Charlotte and Berners-Lee, Mike and Widdicks, Kelly and Knowles, Bran and Blair, Gordon S. and Friday, Adrian",
   "title": "The real climate and transformative impact of ICT: A critique of estimates, trends, and regulations",
   "year": "2021",
-  "url": ""
+  "url": "https://doi.org/10.1016/j.patter.2021.100340"
  },
  "malmodin2024": {
   "author": "Malmodin, Jens and Lövehagen, Nina and Bergmark, Pernilla and Lundén, Dag",
   "title": "ICT sector electricity consumption and greenhouse gas emissions – 2020 outcome",
   "year": "2024",
-  "url": ""
+  "url": "https://doi.org/10.1016/j.telpol.2023.102701"
  },
  "itu2023": {
-  "author": "International Telecommunication Union and World Bank",
+  "author": "World Bank and International Telecommunication Union",
   "title": "Measuring the Emissions & Energy Footprint of the ICT Sector: Implications for Climate Action",
-  "year": "2023",
-  "url": "https://www.itu.int/en/ITU-D/Environment/Pages/Publications/Measuring-the-Emissions-and-Energy-Footprint-of-the-ICT-Sector.aspx"
+  "year": "2024",
+  "url": "https://www.itu.int/en/ITU-D/Environment/Pages/Publications/Measuring-Emissions-and-Energy-Footprint-ICT-Sector.aspx"
  },
  "iea2025": {
   "author": "International Energy Agency",
   "title": "Energy and AI",
   "year": "2025",
-  "url": "https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai"
+  "url": "https://www.iea.org/reports/energy-and-ai"
  },
  "carbonbrief2026": {
-  "author": "Carbon Brief",
+  "author": "Hausfather, Zeke and Friedlingstein, Pierre",
   "title": "Analysis: Fossil-fuel CO2 emissions set to dip in 2026 as Iran conflict hits oil use",
   "year": "2026",
   "url": "https://www.carbonbrief.org/analysis-fossil-fuel-co2-emissions-set-to-dip-in-2026-as-iran-conflict-hits-oil-use/"
@@ -42,7 +42,7 @@
   "url": "https://ourworldindata.org/global-aviation-emissions"
  },
  "almanac2024": {
-  "author": "HTTP Archive",
+  "author": "Smart, Dave and Indigo, Jamie",
   "title": "Web Almanac 2024: Page Weight",
   "year": "2024",
   "url": "https://almanac.httparchive.org/en/2024/page-weight"
@@ -55,7 +55,7 @@
  },
  "swdratings": {
   "author": "Sustainable Web Design",
-  "title": "Digital Carbon Ratings",
+  "title": "Introducing Digital Carbon Ratings",
   "year": "2024",
   "url": "https://sustainablewebdesign.org/digital-carbon-ratings/"
  },
@@ -67,9 +67,9 @@
  },
  "co2js": {
   "author": "The Green Web Foundation",
-  "title": "CO2.js: Methodologies for calculating website carbon",
-  "year": "",
-  "url": "https://developers.thegreenwebfoundation.org/co2js/explainer/methodologies-for-calculating-website-carbon/"
+  "title": "CO2.js: Models",
+  "year": "2026",
+  "url": "https://developers.thegreenwebfoundation.org/co2js/models/overview/"
  },
  "debugbear2023": {
   "author": "Zeunert, Matt",
@@ -78,13 +78,13 @@
   "url": "https://www.debugbear.com/blog/website-carbon-emissions"
  },
  "klinchova2025": {
-  "author": "Klinchova, Gergana and Shaban, Ahmed and Kasakliev, Nikolai and Somova, Elena",
+  "author": "Klinchova, Yoanna and Shaban, Emel and Kasakliev, Nikolay and Somova, Elena",
   "title": "Energy Efficiency of the Web Design Based on Website Performance Measurements",
-  "year": "",
-  "url": ""
+  "year": "2025",
+  "url": "https://doi.org/10.59035/TDLL2550"
  },
  "wsg2026": {
-  "author": "Dawson, Alexander and Newell, Rose",
+  "author": "Dawson, Alexander and Newell, Rose (eds.)",
   "title": "Web Sustainability Guidelines (WSG)",
   "year": "2026",
   "url": "https://www.w3.org/TR/web-sustainability-guidelines/"
@@ -103,31 +103,31 @@
  },
  "wholegrainunilever": {
   "author": "Wholegrain Digital",
-  "title": "Digital sustainability for Unilever",
+  "title": "Digital Sustainability Consultancy for Unilever",
   "year": "2023",
   "url": "https://www.wholegraindigital.com/work/digital-sustainability-unilever/"
  },
  "krystal2026": {
-  "author": "Krystal Hosting",
+  "author": "K., Polina",
   "title": "What makes a website more sustainable? 12 practical ways to cut digital waste",
   "year": "2026",
   "url": "https://krystal.io/blog/post/what-makes-a-website-more-sustainable"
  },
  "koomey2015": {
   "author": "Koomey, Jonathan and Taylor, Jon",
-  "title": "New data supports finding that 30 percent of servers are ‘comatose', indicating that nearly a third of capital in enterprise data centers is wasted",
+  "title": "New data supports finding that 30 percent of servers are 'comatose', indicating that nearly a third of capital in enterprise data centers is wasted",
   "year": "2015",
   "url": "https://info.anthesisgroup.com/hubfs/Website%20PDFs/Case-Study_DataSupports30PercentComatoseEstimate-FINAL_06032015.pdf"
  },
  "leap2020": {
-  "author": "Amsterdam Economic Board",
+  "author": "Harryvan, Dirk and Verzijl, Marco and Amzarakov, Max",
   "title": "LEAP Track 1: Power-management pilot analysis",
   "year": "2020",
   "url": "https://amsterdameconomicboard.com/app/uploads/2020/10/LEAP-Track-1-%E2%80%98Powermanagement-Pilot-analysis.pdf"
  },
  "gsfscale": {
   "author": "Green Software Foundation",
-  "title": "Scale down unused applications",
+  "title": "Scale down applications when not in use",
   "year": "",
   "url": "https://patterns.greensoftware.foundation/catalog/cloud/scale-down-unused-applications"
  },
@@ -141,7 +141,7 @@
   "author": "Sun, Bowen and Antonopoulos, Christos and Smirni, Evgenia and Ren, Bin and Bellas, Nikolaos and Lalis, Spyros",
   "title": "Green or Fast? Learning to Balance Cold Starts and Idle Carbon in Serverless Computing",
   "year": "2026",
-  "url": ""
+  "url": "https://arxiv.org/abs/2602.23935"
  },
  "efwahome": {
   "author": "Eco-Friendly Web Alliance",
@@ -169,7 +169,7 @@
  },
  "efwaaudit": {
   "author": "Eco-Friendly Web Alliance",
-  "title": "Free Website Audit",
+  "title": "Get Your Free Audit",
   "year": "2026",
   "url": "https://ecofriendlyweb.org/audit-form/"
  },
@@ -187,15 +187,9 @@
  },
  "efwaabout": {
   "author": "Eco-Friendly Web Alliance",
-  "title": "About Us",
+  "title": "About",
   "year": "2026",
   "url": "https://ecofriendlyweb.org/about-us/"
- },
- "efwashift2026": {
-  "author": "Eco-Friendly Web Alliance",
-  "title": "The shift to verified green websites in 2026",
-  "year": "2026",
-  "url": "https://ecofriendlyweb.org/the-shift-to-verified-green-websites-in-2026/"
  },
  "herath2026arch": {
   "author": "Herath, Shane",
@@ -243,13 +237,13 @@
   "author": "Luccioni, Sasha and Jernite, Yacine and Strubell, Emma",
   "title": "Power Hungry Processing: Watts Driving the Cost of AI Deployment?",
   "year": "2024",
-  "url": ""
+  "url": "https://doi.org/10.1145/3630106.3658542"
  },
  "elsworth2025": {
   "author": "Elsworth, Cooper and others",
   "title": "Measuring the environmental impact of delivering AI at Google Scale",
   "year": "2025",
-  "url": ""
+  "url": "https://arxiv.org/abs/2508.15734"
  },
  "epoch2025": {
   "author": "You, Josh",
@@ -257,47 +251,23 @@
   "year": "2025",
   "url": "https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use"
  },
- "jevdocs": {
-  "author": "TypeSafe",
-  "title": "Models: Jev (System One decision model)",
-  "year": "2026",
-  "url": "https://docs.typesafe.ai/models.md"
- },
- "jevapi": {
-  "author": "TypeSafe",
-  "title": "API reference: question types noul, choice, score and box",
-  "year": "2026",
-  "url": "https://docs.typesafe.ai/api"
- },
- "jevcloudflare": {
-  "author": "Cloudflare",
-  "title": "Workers AI model: typesafe/jev",
-  "year": "2026",
-  "url": "https://developers.cloudflare.com/ai/models/typesafe/jev/"
- },
- "deusser2026": {
-  "author": "Deußer, Tobias and Ramamurthy, Rajkumar and Sparrenberg, Lorenz and Sifa, Rafet",
-  "title": "Evaluating and Benchmarking the System One Model Jev",
-  "year": "2026",
-  "url": ""
- },
  "assran2023": {
   "author": "Assran, Mahmoud and Duval, Quentin and Misra, Ishan and Bojanowski, Piotr and Vincent, Pascal and Rabbat, Michael and LeCun, Yann and Ballas, Nicolas",
   "title": "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture",
   "year": "2023",
-  "url": ""
+  "url": "https://arxiv.org/abs/2301.08243"
  },
  "chen2026vljepa": {
   "author": "Chen, Delong and Shukor, Mustafa and Moutakanni, Theo and Chung, Willy and Yu, Jade and Kasarla, Tejaswi and Bang, Yejin and Bolourchi, Allen and LeCun, Yann and Fung, Pascale",
   "title": "VL-JEPA: Joint Embedding Predictive Architecture for Vision-language",
-  "year": "2025",
-  "url": ""
+  "year": "2026",
+  "url": "https://arxiv.org/abs/2512.10942"
  },
  "a4ai": {
   "author": "Alliance for Affordable Internet",
-  "title": "The ‘‘1 for 2'' affordability target",
+  "title": "Affordable Internet is “1 for 2”",
   "year": "",
-  "url": "https://adi.a4ai.org/1for2-affordability-target/"
+  "url": "https://adi.a4ai.org/affordable-internet-is-1-for-2"
  },
  "itu2025ff": {
   "author": "International Telecommunication Union",

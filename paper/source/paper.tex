@@ -124,22 +124,22 @@ on page weight that ignores idle servers. We respond with a toolkit organised
 around EFWA's \emph{Measure, Act, Inspire} method: an open \COtwo{} calculator
 based on the Sustainable Web Design Model, a library of fixes rated by impact
 and effort, and a ``right-size your deployment'' guideline for hosting. We
-also built and deployed an awareness website whose adviser does not generate
-text: a decision tree in which the non-generative decision model Jev matches
-plain-language answers to a fixed set of options, so every recommendation
-comes from a reviewed library; a whole advice session uses about 3,800 input
-tokens. A pilot audit of six university home pages in six countries found
+also built and deployed an awareness website whose adviser uses no AI model:
+four multiple-choice questions and published decision rules select fixes from
+a reviewed library, so every recommendation is reproducible and the adviser
+adds no model energy or cost. An earlier version that used a non-generative
+decision model showed that, once answers are fixed options, rules are enough. A pilot audit of six university home pages in six countries found
 five rated F and a median weight of 10.5~MB, four times the median web page.
 Images and video made up 88\% of the bytes, and two fixes that need no
 developer would cut the combined weight by an estimated 73\% and bring every
 home page under EFWA's 1\,g limit. Measuring 10 pages per university found
-33 of 60 pages over EFWA's limits and showed that a home page can misrepresent
+34 of 60 pages over EFWA's limits and showed that a home page can misrepresent
 its site in either direction.
 
 \smallskip
 \noindent\textbf{\color{f17navy}Keywords:} sustainable web design; digital
 carbon footprint; Sustainable Web Design Model; green hosting; scale to zero;
-decision models; EFWA accreditation; digital inclusion.
+decision rules; EFWA accreditation; digital inclusion.
 \end{quote}
 \noindent{\color{f17navy}\rule{\linewidth}{0.6pt}}
 
@@ -187,9 +187,8 @@ The terms below are used throughout the paper with these meanings.
   \midrule
   Fix library & The reviewed list of measures (\cref{app:fixes}) from which all recommendations are drawn. \\
   Generative model (LLM) & A large language model that writes new text in reply to a prompt. \\
-  Decision model & A model that returns probabilities over given options instead of generating text. \\
-  Jev & TypeSafe's non-generative decision model, used here to match a user's answer to one of a fixed set of options. \\
-  Confidence & The probability a decision model gives its chosen option; low confidence triggers a clarifying question. \\
+  Decision model & A model that returns probabilities over given options instead of generating text; evaluated in an early version of the adviser (\cref{sec:find-ai}). \\
+  Decision rule & A fixed condition on the user's answers or the measured page facts that adds a fix to the plan (\cref{tab:rules}). \\
   \bottomrule
 \end{longtable}}
 
@@ -200,14 +199,14 @@ The terms below are used throughout the paper with these meanings.
 A car journey or a flight has a visible cost; a website does not. Yet each page
 view moves data through a data centre, a network and a device, and each step
 draws electricity whose carbon intensity depends on the local grid
-\cite{swdm4}. Fossil \COtwo{} emissions reached a record of about 38~Gt in 2025
+\cite{swdm4}. Fossil \COtwo{} emissions were about 38~Gt in 2025
 \cite{carbonbrief2026}. Estimates of the share caused by information and
 communication technology (ICT) range from about 1.4\% \cite{malmodin2024} to
 2.1--3.9\% once supply chains are included \cite{freitag2021}; the
 ITU and World Bank put it at ``at least 1.7\%'' \cite{itu2023}. This is of the
 same order as aviation, which emitted about 2.4\% of anthropogenic \COtwo{}
 in 2018 and, counting its non-\COtwo{} effects such as contrails, caused about
-3.5\% of the net human warming effect \cite{lee2021}. Data centres alone used about 415~TWh in 2024, around 1.5\%
+3.5\% of the net human warming effect in 2011 \cite{lee2021}. Data centres alone used about 415~TWh in 2024, around 1.5\%
 of global electricity, and the IEA expects this to more than double by 2030 as
 artificial intelligence (AI) grows \cite{iea2025}.
 
@@ -237,7 +236,7 @@ and objectives, \cref{sec:lit} reviews the literature, \cref{sec:method}
 describes the methodology, \cref{sec:findings} presents findings and
 discussion, \cref{sec:recs} gives recommendations and \cref{sec:conclusion}
 concludes. Appendices hold the toolkit, the fix library, the estimation method,
-the audit protocol and the design of the decision-support flow.
+the audit protocol and the adviser's questions and decision rules.
 
 % ========================== 2. RESEARCH PROBLEM =============================
 \section{Research Problem}
@@ -438,28 +437,25 @@ including state-sector education \cite{efwafaq,efwaaccreditation}.
 AI advice has an energy cost of its own, a concern Herath raises directly
 \cite{herath2026ai}. Luccioni et al.\ measured 88 models and found that
 generating text uses on average about 23 times more energy per query than
-classifying it (0.047 versus 0.002~kWh per 1,000 queries), and that
-general-purpose generative models used 8--15 times more energy than a small
-task-specific model on the same classification task \cite{luccioni2024}.
+classifying it (0.047 versus 0.002~kWh per 1,000 queries, their Table~2); in
+their sentiment-analysis example, general-purpose generative models emitted
+roughly 8--15 times more \COtwo{} than a small task-specific model (our
+calculation from their figures) \cite{luccioni2024}.
 Google reports a median of 0.24~Wh per Gemini text prompt \cite{elsworth2025};
 Epoch AI estimates about 0.3~Wh for a typical GPT-4o query, rising to about
 2.5~Wh with long inputs \cite{epoch2025}.
 
 Non-generative models offer an alternative for tasks that are really
 decisions. Jev, from TypeSafe, is a ``System One'' model that does not write
-replies. It reads a \emph{state} (text, JSON, or images) and answers typed
-questions: a yes/no probability (\emph{noul}), a choice among up to 255
-described options with probabilities and a confidence value (\emph{choice}),
-or a position on an ordered rubric (\emph{score}) \cite{jevdocs,jevapi}. It is
-available on Cloudflare Workers AI \cite{jevcloudflare}. An independent
-benchmark across 37 datasets found Jev ahead of a 27-billion-parameter
-open model on 27 datasets, with well-calibrated probabilities that support
-abstaining when unsure; all models tested were weaker on low-resource
-languages and fine-grained rubric judgments \cite{deusser2026}. TypeSafe does
-not publish Jev's size or energy use. Open research models of the
-Joint-Embedding Predictive Architecture (JEPA) family also avoid generation
-\cite{assran2023,chen2026vljepa}, but they are not trained on web pages and
-would need further training to evaluate them.
+replies: it reads a \emph{state} and returns probabilities for typed
+questions, such as a choice among described options \cite{jevdocs}. An
+independent benchmark across 37 datasets found Jev ahead of a
+27-billion-parameter open model on 27 datasets, with well-calibrated choice
+probabilities; all models tested were weaker on low-resource languages
+\cite{deusser2026}. TypeSafe does not publish Jev's size or energy use. Where
+the options are fixed and the user can pick one directly, however, no model is
+needed at all: a decision table gives the same answer every time and can be
+checked line by line.
 
 \subsection{Digital inclusion}
 \label{sec:lit-inclusion}
@@ -467,9 +463,10 @@ would need further training to evaluate them.
 Heavy pages cost users money as well as energy. The Alliance for Affordable
 Internet's ``1 for 2'' target, adopted by the UN Broadband Commission, is 1~GB
 of mobile data for no more than 2\% of average monthly income \cite{a4ai}. In
-2025, 130 of 205 economies met the target, but in low-income economies nine in
-ten people faced a 5~GB basket costing more than 10\% of income
-\cite{itu2025ff}. At the median page weight, every few hundred page views use
+2025, 130 of 205 economies met the Broadband Commission's related target of
+mobile broadband priced below 2\% of gross national income per capita
+\cite{itu2025ff}, but in nine out of ten low-income economies a 5~GB basket
+cost more than 10\% of average monthly income \cite{itu2025gcr4}. At the median page weight, every few hundred page views use
 a gigabyte. Lighter websites therefore support access as well as climate
 goals.
 
@@ -513,8 +510,8 @@ showing the footprint of each visit, and an open methodology page
 \url{https://right-size.cloud.run} \cite{rightsize}. Pages are
 static HTML with no web fonts, trackers or cookies; the server runs on Google
 Cloud Run in a region labelled low-carbon (europe-north1, Finland) and scales
-to zero when idle. Jev is called through OpenRouter's Decisions API
-\cite{openrouterdecisions}. After a measurement or a fix plan, visitors can
+to zero when idle. The adviser applies published rules and calls no
+external model. After a measurement or a fix plan, visitors can
 download a PDF report, which the browser builds from results already on the
 page, so no PDF software is downloaded and nothing is stored. The code, fix
 library and question tree are public.
@@ -524,9 +521,11 @@ The home pages of the team members' universities were audited on 11 December
 2026 with a fixed protocol (\cref{app:protocol}). Data transfer, requests and
 resource types were recorded with Lighthouse~13.7 through the PageSpeed
 Insights API (mobile emulation, empty cache) \cite{psi}; emissions were
-estimated with CO2.js using SWDM~v4 and the global grid intensity, so that
-sites in different countries are compared on equal terms; and hosting was
-checked with the Green Web Foundation's Greencheck API \cite{gwfgreencheck}.
+estimated with CO2.js using SWDM~v4 and the global grid intensity, with no
+reduction for green hosting, so that sites in different countries and on
+different hosts are compared on equal terms; and hosting was checked with the
+Green Web Foundation's Greencheck API \cite{gwfgreencheck} and reported as a
+separate fact (\cref{app:method}).
 The universities are King Saud University (Saudi Arabia), Baku State
 University (Azerbaijan), Arizona State University (United States), Istanbul
 Technical University (T\"urkiye), Stellenbosch University (South Africa) and
@@ -564,7 +563,8 @@ other pages.
   \centering\small
   \caption{Baseline audit of university home pages, 11 December 2026
   (Lighthouse~13.7, mobile, empty cache; SWDM~v4 via CO2.js, global grid
-  intensity). Rating per \cite{swdratings}; EFWA home-page limit 1\,g.}
+  intensity, no green-hosting reduction). Rating per \cite{swdratings}; EFWA
+  home-page limit 1\,g.}
   \label{tab:audit}
   \begin{tabular}{@{}lrrrrrcl@{}}
     \toprule
@@ -572,19 +572,19 @@ other pages.
     \midrule
     King Saud (SA)           &  1.07 &  52 & 11\% &  0\% & 0.159 & C & No \\
     Baku State (AZ)          & 37.89 &  75 & 97\% &  0\% & 5.616 & F & No \\
-    Arizona State (US)       &  8.30 &  69 & 42\% & 29\% & 1.004\textsuperscript{a} & F & Yes\textsuperscript{b} \\
+    Arizona State (US)       &  8.30 &  69 & 42\% & 29\% & 1.229 & F & Yes\textsuperscript{a} \\
     Istanbul Technical (TR)  & 12.79 & 127 & 90\% &  0\% & 1.896 & F & No \\
-    Stellenbosch (ZA)        & 16.90 & 111 & 12\% & 80\% & 2.045\textsuperscript{a} & F & Yes\textsuperscript{b} \\
-    American U.\ Sharjah (AE) &  6.13 & 140 & 49\% &  0\% & 0.742\textsuperscript{a} & F & Yes\textsuperscript{b} \\
+    Stellenbosch (ZA)        & 16.90 & 111 & 12\% & 80\% & 2.504 & F & Yes\textsuperscript{a} \\
+    American U.\ Sharjah (AE) &  6.13 & 140 & 49\% &  0\% & 0.908 & F & Yes\textsuperscript{a} \\
     \midrule
-    Median                   & 10.54 &  93 &      &      & 1.450 & F & \\
+    Median                   & 10.54 &  93 &      &      & 1.563 & F & \\
     \bottomrule
   \end{tabular}\\[3pt]
-  \parbox{\linewidth}{\footnotesize \textsuperscript{a}Reduced by CO2.js for
-  green hosting; at the global grid average the values are 1.229, 2.504 and
-  0.908\,g. \textsuperscript{b}Reported green by the Green Web Foundation
-  through Cloudflare, the content-delivery network in front of the site; the
-  origin servers could not be verified.}
+  \parbox{\linewidth}{\footnotesize \textsuperscript{a}Reported green by the
+  Green Web Foundation through Cloudflare, the content-delivery network in
+  front of the site; the origin servers could not be verified, so no reduction
+  is applied. With CO2.js's green-hosting option the values would be 18\%
+  lower: 1.004, 2.045 and 0.742\,g (\cref{app:method}).}
 \end{table}
 
 \textbf{Images and video dominate.} Across the six pages, images account for
@@ -601,7 +601,7 @@ load accounts for 13.5~MB, 80\% of the page, and at Arizona State video adds
 removes video downloaded on page load (F02, click-to-play). Combined weight
 falls from 83.1~MB to 22.1~MB, an estimated 73\% reduction, and every home
 page falls under EFWA's 1\,g limit; Stellenbosch would reach rating E
-(0.285\,g), under the 0.35\,g page limit. Both fixes are tasks for content
+(0.349\,g), only just under the 0.35\,g page limit. Both fixes are tasks for content
 editors and need no developer (\cref{tab:fixes}). At an illustrative one
 million home-page views a year, Baku State's home page alone would fall from
 about 5.6 to 0.6~t\,\COtwoe.
@@ -618,10 +618,10 @@ about 5.6 to 0.6~t\,\COtwoe.
     \midrule
     King Saud            &  1.07 & 1.06 &  $-1\%$ & 0.158 & C \\
     Baku State           & 37.89 & 4.15 & $-89\%$ & 0.615 & F \\
-    Arizona State        &  8.30 & 5.66 & $-32\%$ & 0.685 & F \\
+    Arizona State        &  8.30 & 5.66 & $-32\%$ & 0.838 & F \\
     Istanbul Technical   & 12.79 & 3.36 & $-74\%$ & 0.498 & F \\
-    Stellenbosch         & 16.90 & 2.35 & $-86\%$ & 0.285 & E \\
-    American U.\ Sharjah &  6.13 & 5.48 & $-11\%$ & 0.664 & F \\
+    Stellenbosch         & 16.90 & 2.35 & $-86\%$ & 0.349 & E \\
+    American U.\ Sharjah &  6.13 & 5.48 & $-11\%$ & 0.813 & F \\
     \midrule
     Total                & 83.1  & 22.1 & $-73\%$ & & \\
     \bottomrule
@@ -631,7 +631,8 @@ about 5.6 to 0.6~t\,\COtwoe.
 \textbf{Hosting cannot be verified from outside.} Three sites were reported as
 green, all because they are served through Cloudflare; the Green Web
 Foundation check sees the content-delivery network, not the university's own
-servers, and the other three sites could not be verified as green. Where and
+servers, and the other three sites could not be verified as green. We
+therefore apply no green-hosting reduction to any site. Where and
 how a site is hosted, and whether servers sit idle, can only be answered by
 the institution, which is why the adviser asks (\cref{sec:prototype}).
 
@@ -647,7 +648,7 @@ reporting to the institution.
   \centering\footnotesize
   \caption{Whole-site audit, 10 pages per university, 11 December 2026
   (calculator site mode; one PageSpeed Insights run per page, mobile, empty
-  cache; SWDM~v4 via CO2.js). Over limit: pages above EFWA's limit for their
+  cache; SWDM~v4 via CO2.js, no green-hosting reduction). Over limit: pages above EFWA's limit for their
   type (1\,g home pages, 0.35\,g others). Site rating from the mean. After fixes: mean
   with the two quick wins (F01, F02), estimated. Per-page results in
   \cref{tab:sitepages}.}
@@ -658,35 +659,38 @@ reporting to the institution.
     \midrule
     King Saud              & 1 of 10 & 0.332 & E & 0.159 & \nolinkurl{/campus-location} (0.63) & 0.324 (E) \\
     Baku State             & 3 of 10 & 1.649 & F & 5.616 & \nolinkurl{/} (5.62) & 0.268 (D) \\
-    Arizona State          & 9 of 10 & 0.871 & F & 0.966 & \nolinkurl{/about} (2.09) & 0.431 (F) \\
+    Arizona State          & 10 of 10 & 1.067 & F & 1.183 & \nolinkurl{/about} (2.56) & 0.528 (F) \\
     Istanbul Technical     & 7 of 10 & 0.697 & F & 1.896 & \nolinkurl{/} (1.90) & 0.279 (E) \\
-    Stellenbosch           & 5 of 10 & 0.946 & F & 2.045 & \nolinkurl{/en/faculties/agrisciences} (2.18) & 0.237 (D) \\
-    American U.\ Sharjah   & 8 of 10 & 0.516 & F & 0.742 & \nolinkurl{/prospective-students} (0.94) & 0.465 (F) \\
+    Stellenbosch           & 5 of 10 & 1.158 & F & 2.504 & \nolinkurl{/en/faculties/agrisciences} (2.67) & 0.291 (E) \\
+    American U.\ Sharjah   & 8 of 10 & 0.632 & F & 0.908 & \nolinkurl{/prospective-students} (1.15) & 0.570 (F) \\
     \midrule
-    All 60 pages          & 33 of 60 & 0.835 & F & & & 0.334 \\
+    All 60 pages          & 34 of 60 & 0.923 & F & & & 0.377 \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \textbf{The home page is not the site.} To test whether home pages represent
 their sites, the website's site mode measured 10 pages of each university on
-the same day (\cref{tab:siteaudit}). 33 of the 60 pages are over EFWA's
+the same day (\cref{tab:siteaudit}). 34 of the 60 pages are over EFWA's
 limit for their type, 35 are rated F, and none is rated A or A+; the mean is
-0.835\,g per page view and the median page weighs 3.7~MB.
+0.923\,g per page view and the median page weighs 3.7~MB.
 Images and video are 71\% of all bytes. A home page can misrepresent its site in
 either direction. King Saud University's home page is its lightest page
 (0.159\,g, rating C), but 7 of its other pages are rated E at
 0.33--0.34\,g, just under the 0.35\,g limit, and the site is rated E;
 the American University of Sharjah's home page is under its 1\,g limit, yet
 8 of its 10 pages are over theirs; and at Stellenbosch 2 faculty pages
-are heavier than the home page, up to 2.18\,g. At Baku State the opposite
+are heavier than the home page, up to 2.67\,g. At Baku State the opposite
 holds: the home pages in three languages carry the weight, and its content
 pages stay at or under 0.32\,g. Shared templates explain much of the
 rest: unused scripts (F04) were flagged on 60 of the 60 pages, text compression
 (F08) on 59, caching (F07) on 58, images (F01) on 54 and web fonts (F05) on
 50, so one change to a template or media library improves every page that uses
 it. Applying the two quick wins to every page would lower the mean from
-0.835 to 0.334\,g and the pages over their limit from 33 to 17. The
+0.923 to 0.377\,g and the pages over their limit from 34 to 22. Arizona
+State's home page measured 8.30~MB in the pilot and 7.98~MB in the site
+audit a few hours later; the 4\% difference is run-to-run variation, and the
+page is over its 1\,g limit in both (1.229 and 1.183\,g). The
 reports, with a screenshot and the largest images and videos of every page,
 are published on the project website \cite{rightsizeresults}.
 
@@ -744,7 +748,7 @@ greenwashing \cite{herath2025greenwash}. An awareness campaign built on weak
 numbers would undermine itself. Our prototype therefore publishes its method,
 labels estimates as estimates, and cites a source for every figure.
 
-\subsection{The cost of advice, and why the adviser does not generate text}
+\subsection{The cost of advice, and why the adviser uses rules}
 \label{sec:find-ai}
 Herath asked how much carbon an AI adviser would add, and noted that it could
 still be a net benefit if its advice reduces emissions elsewhere
@@ -755,20 +759,25 @@ view under SWDM~v4, so even a five-prompt LLM conversation (about 1.2~Wh at
 lighter page. Second, the task is a \emph{decision}, not a piece of writing:
 the adviser must choose which known fixes apply and in what order. A
 generative model would spend energy writing text and could invent fixes that
-are not in any guideline. We therefore designed the adviser as a decision tree
-in which Jev only selects among reviewed options, and recommendations are
-assembled from templates (\cref{sec:prototype}). Because Jev's energy use is
-not published, we do not claim a figure for it; the prototype logs tokens per
-session and the paper's claim is limited to what is known: classification
-tasks use far less energy than generation in comparable models
-\cite{luccioni2024}, and no output text is generated at all.
-
-In testing on the deployed site, each of the four answers used about 430--460
-input tokens and the final plan one request of about 2,000 tokens, so a whole
-session used about 3,800 input tokens at a cost of about US\$0.0002. Free-text
+are not in any guideline. Classification uses far less energy than
+generation \cite{luccioni2024}, so our first version used Jev, through
+OpenRouter's Decisions API \cite{jevdocs,openrouterdecisions}, to match each
+free-text answer to one of a question's options and to judge which library
+fixes applied. In testing on the deployed site, a whole session (four answers
+and one plan) used about 3,800 input tokens at a cost of about US\$0.0002;
 answers were matched to the intended option with confidence between 0.79 and
 1.0, and a meaningless answer (``banana'') received a confidence of 0.37 and
 triggered a clarifying question, as designed.
+
+The test also showed that the model was not needed. Every question has three
+or four fixed options that the visitor can pick directly, and the
+applicability judgements could be written as explicit conditions on the same
+answers and on the measured facts (\cref{tab:rules}). We therefore replaced
+the model with published rules. For RQ3, this gives the smallest and most
+transparent footprint possible: the adviser's model energy is zero rather than
+an undisclosed quantity, every plan can be reproduced from the rules, no
+visitor answers are sent to third parties, and the adviser has no running
+cost. The price is that visitors can no longer answer in their own words.
 
 \subsection{Partner feedback}
 \label{sec:find-partner}
@@ -789,10 +798,10 @@ even more (\cref{sec:lit-inclusion}), which makes page weight a question of
 access in low-income markets. Availability of verified green hosting also
 differs between countries, so the toolkit's hosting step offers alternatives:
 green regions of large cloud providers, or right-sizing where no green option
-exists. Language matters for awareness: decision models are weaker on
-low-resource languages \cite{deusser2026}, so the adviser keeps its options
-short and plain, and its fixed option set can be translated and reviewed
-without retraining.
+exists. Language matters for awareness: the adviser's questions and options
+are fixed, plain text, so they can be translated and reviewed once, with no
+model to re-evaluate in each language; decision models are weaker on
+low-resource languages \cite{deusser2026}.
 
 \subsection{Limitations}
 Per-page models exclude server-side processing and idle capacity, and their
@@ -802,9 +811,9 @@ pages three times each, and 10 pages per site once each, chosen by a rule
 rather than by traffic, which the team could not see; the three runs per home page returned identical results, which suggests
 that the PageSpeed service reused its own result, so each page was in effect
 measured once. Savings are Lighthouse's estimates, not re-tests, and the green
-hosting check sees content-delivery networks rather than origin servers. Jev's energy use and
-architecture are not published, so the adviser's footprint can be bounded
-only indirectly. The effect of awareness on behaviour is argued from
+hosting check sees content-delivery networks rather than origin servers. The
+adviser's decision rules were written by the team from the fix library and
+have not yet been validated against expert judgements on real sites. The effect of awareness on behaviour is argued from
 literature and partner experience; it has not yet been measured.
 
 % ========================= 7. RECOMMENDATIONS ===============================
@@ -824,14 +833,13 @@ baseline and repeat quarterly.
 Apply fixes in order of impact and effort (\cref{tab:fixes}). The awareness
 prototype's adviser walks a non-expert through this step
 (\cref{fig:flow}). A deterministic audit first produces facts about the page;
-then the adviser asks a few plain questions (who maintains the site, where
-it is hosted, how traffic varies, whether test copies run all the time). At
-each step Jev maps the user's free-text answer to one of the step's described
-options, which selects the next branch. Separate yes/no questions decide which
-fixes in the library apply, and a rubric question ranks their priority. If
-Jev's confidence falls below a threshold, the adviser asks a clarifying
-question instead of guessing. The result is a ranked list of fixes from the
-library, with templated explanations and estimated savings.
+then the adviser asks four multiple-choice questions (who maintains the site,
+where it is hosted, how traffic varies, whether test copies run all the time).
+Page fixes are listed when the audit measured the matching issue; published
+rules on the answers add the hosting and idle-server fixes
+(\cref{tab:rules}). The result is a ranked list of fixes from the library,
+with templated explanations, estimated savings and the reason each fix was
+listed.
 
 \begin{figure}[tb]
   \centering
@@ -839,22 +847,19 @@ library, with templated explanations and estimated savings.
       node distance=3.2mm,
       box/.style={draw=f17navy, rounded corners=2pt, align=center,
                   font=\footnotesize, text width=0.6\linewidth, inner sep=3pt},
-      jev/.style={box, fill=qsgold!18},
+      rule/.style={box, fill=qsgold!18},
       arr/.style={-{Stealth[length=2mm]}, f17navy}]
     \node[box] (audit) {\textbf{1. Deterministic audit}: Lighthouse + CO2.js (SWDM v4) + green-hosting check $\rightarrow$ page facts and issue codes};
-    \node[jev, below=of audit] (q) {\textbf{2. Plain-language questions}: user answers freely; \textbf{Jev \emph{choice}} maps each answer to one described option and selects the next branch};
-    \node[jev, below=of q] (fit) {\textbf{3. Applicability and priority}: \textbf{Jev \emph{noul}} decides which library fixes apply; \textbf{Jev \emph{score}} ranks severity};
-    \node[box, below=of fit] (conf) {\textbf{4. Confidence gate}: low confidence $\rightarrow$ clarifying question (back to 2)};
-    \node[box, below=of conf] (out) {\textbf{5. Ranked fix list} from the reviewed library, templated text, estimated savings; tokens and \COtwo{} of the session shown on the live meter};
+    \node[box, below=of audit] (q) {\textbf{2. Four multiple-choice questions}: maintainer, hosting (skipped if verified green), traffic, test copies};
+    \node[rule, below=of q] (fit) {\textbf{3. Decision rules}: page fixes from measured issues; hosting and idle fixes from the answers (\cref{tab:rules})};
+    \node[box, below=of fit] (out) {\textbf{4. Ranked fix list} from the reviewed library: templated text, estimated savings and the reason each fix is listed};
     \draw[arr] (audit) -- (q);
     \draw[arr] (q) -- (fit);
-    \draw[arr] (fit) -- (conf);
-    \draw[arr] (conf) -- (out);
-    \draw[arr] (conf.east) -- ++(0.35,0) |- (q.east);
+    \draw[arr] (fit) -- (out);
   \end{tikzpicture}
-  \caption{Decision-support flow of the awareness prototype. Measurement is
-  deterministic; Jev only selects among reviewed options; no text is
-  generated. Details in \cref{app:evaluator}.}
+  \caption{Decision-support flow of the awareness prototype. Every step is
+  deterministic; no AI model is called and no text is generated. Details in
+  \cref{app:evaluator}.}
   \label{fig:flow}
 \end{figure}
 
@@ -866,8 +871,7 @@ limits, the projected effect of the quick wins and, given monthly page views, a
 yearly estimate, so that a baseline and a re-test can be compared and shared
 inside the institution. It states that it is an independent estimate, not an
 EFWA audit. The landing page itself
-shows a live meter of the estimated footprint of each interaction, including
-the adviser's calls, runs on the same scale-to-zero setup it recommends, and
+shows a live meter of the estimated footprint of each visit, runs on the same scale-to-zero setup it recommends, and
 links to a methodology page that explains every number.
 
 \subsection{Priorities by role}
@@ -927,14 +931,14 @@ EFWA's limit corresponds to today's median page, that improvements fade
 without regular re-measurement, and that idle hosting capacity is a blind
 spot of current calculators. We proposed a toolkit built on EFWA's
 \emph{Measure, Act, Inspire} method, a ``right-size your deployment''
-guideline, and an awareness prototype whose adviser makes decisions without
-generating text, so that it recommends only reviewed fixes and keeps its own
-footprint small and visible. Universities, as public institutions with large
+guideline, and an awareness prototype whose adviser uses published rules
+instead of an AI model, so that it recommends only reviewed fixes, gives the
+same plan for the same answers and adds no model footprint. Universities, as public institutions with large
 websites and a teaching mission, are well placed to lead, starting with the
 pilot audit reported here: five of six university home pages were rated F,
 and two content fixes that need no developer would cut their combined weight by
 an estimated 73\% and bring all six under EFWA's home-page limit. Across 10
-pages per site, 33 of 60 pages were over EFWA's limits, so audits and
+pages per site, 34 of 60 pages were over EFWA's limits, so audits and
 accreditation should sample whole sites, not only home pages.
 
 \section*{Author contributions}
@@ -951,7 +955,7 @@ Project administration.
 \textbf{Anas Alhamdan}: Conceptualization; Methodology (decision-support
 design, \cref{app:evaluator}); Investigation (literature on guidelines, AI,
 decision models and digital inclusion, \cref{sec:lit-guidance,sec:lit-ai,sec:lit-inclusion});
-Software (adviser decision tree and fix library); Visualization
+Software (adviser decision rules and fix library); Visualization
 (\cref{fig:flow}); Writing, original draft (\cref{sec:objectives,sec:recs,sec:conclusion},
 \cref{app:toolkit,app:fixes}).
 
@@ -1104,6 +1108,20 @@ is about 0.3~Wh. EFWA's own calculation also adjusts for caching by returning
 visitors and adds 10\% for non-green hosting \cite{efwaprocess}, so its
 results will differ somewhat from \cref{eq:swdm}.
 
+\textbf{Green hosting.} CO2.js offers a green-hosting option: when it is set,
+the data-centre operational term $E^{\text{op}}_{\text{dc}} I_{\text{dc}}$ is
+removed, which lowers every result by $0.055/0.300 = 18.3\%$. We do not use
+it. The Greencheck reports the host that answers for a domain, which for
+three of the six universities is the Cloudflare content-delivery network, not
+the origin servers, and an unverifiable reduction would break the comparison
+between sites. All results in this paper are therefore at the global grid
+intensity for every segment, and green hosting is reported as a separate
+fact. With the option applied, the three home pages reported green would
+be 1.004 (Arizona State), 2.045 (Stellenbosch) and 0.742\,g (Sharjah);
+across the site audit, 33 instead of 34 pages would be over their limit,
+the mean would be 0.835 instead of 0.923\,g, and after the quick wins 17
+instead of 22 pages would remain over.
+
 \begin{table}[h]
   \centering\small
   \caption{SWDM v4 energy intensities (kWh/GB) \cite{swdm4}.}
@@ -1164,8 +1182,8 @@ inputs stated.
         per audit. Wait between runs, since the service may reuse a recent
         result. If a site does not answer over HTTPS, measure it over HTTP.
   \item \textbf{Estimate.} CO2.js with SWDM~v4 and the global grid
-        intensity (494~g/kWh); green-hosting flag from the Green Web
-        Foundation dataset.
+        intensity (494~g/kWh), with no green-hosting reduction; record the
+        green-hosting flag from the Green Web Foundation dataset separately.
   \item \textbf{Cross-check.} Website Carbon Calculator \cite{websitecarbon};
         EFWA free audit where available \cite{efwaaudit}. Not yet done in
         the December 2026 pilot.
@@ -1178,17 +1196,17 @@ inputs stated.
 \end{enumerate}
 
 % ---------------------------------------------------------------------------
-\section{Decision-support design and its footprint}
+\section{Adviser design: questions and decision rules}
 \label{app:evaluator}
 
-\textbf{Principle.} Measurement is deterministic and reproducible; the model
-only decides among options that humans have written and reviewed; nothing is
-generated. This removes the risk of invented advice and keeps the adviser's
-footprint small.
+\textbf{Principle.} Measurement is deterministic and reproducible; the plan is
+chosen by fixed rules from options and fixes that humans have written and
+reviewed; nothing is generated and no model is called. This removes the risk
+of invented advice, makes every plan reproducible and gives the adviser no
+model footprint.
 
-\textbf{Nodes of the tree.} Each node is a \emph{choice} question whose
-options carry short descriptions; Jev maps the user's free-text answer to the
-most likely option \cite{jevapi}.
+\textbf{Questions.} Each question is multiple choice; every option carries a
+short description, shown as a hint.
 \begin{enumerate}
   \item \emph{Who maintains the site?} content team only $\cdot$ in-house
         developers $\cdot$ external agency $\cdot$ hosted platform or CMS.
@@ -1200,24 +1218,20 @@ most likely option \cite{jevapi}.
   \item \emph{Do test or staging copies run all the time?} always running
         $\cdot$ switched off when unused, or none $\cdot$ do not know.
 \end{enumerate}
-Candidate fixes are the page fixes with a measured issue, plus the hosting and
-idle-infrastructure fixes (F10 is dropped when hosting is verified green, F13
-when test copies are switched off). For each candidate, a \emph{noul} question
-asks whether it applies given the audit facts and answers, and a \emph{score}
-question places it on a three-level priority rubric. All questions about the
-same state are sent in one request, so the state is read once \cite{jevdocs}.
-Fixes with a probability of at least 0.5 are ranked by probability, impact
-weight, priority and measured savings. If the decision model is unavailable,
-the plan falls back to the measured issues only.
+Page fixes (F01--F09, F16) are listed when the audit measured the matching
+issue. The hosting and idle-infrastructure fixes are listed by the rules in
+\cref{tab:rules}. Fixes are ranked by the library's impact weight (1--3) plus
+one point per 0.5~MB of measured savings, capped at two points; F15 is always
+listed last. Each fix in the plan states the rule that listed it.
 
 \textbf{The complete tree.} \Cref{fig:tree} shows every question and every
 option. The questions are always asked in the same order; an answer does not
 change which question comes next, except that Q2 is skipped when hosting is
-verified green. Answers change which fixes are candidates, who each fix is
-addressed to, and the context Jev uses to decide. There are
+verified green. Answers change which fixes are listed and who each fix is
+addressed to. There are
 $4\times4\times4\times3 = 192$ possible answer paths, or $4\times4\times3 = 48$
-when Q2 is skipped; \cref{tab:treeeffects} gives the effect of every option,
-which covers all of them.
+when Q2 is skipped; \cref{tab:treeeffects,tab:rules} give the effect of every
+option, which covers all of them.
 
 \begin{figure}[ht]
   \centering
@@ -1231,30 +1245,28 @@ which covers all of them.
       e/.style={draw=f17navy, line width=0.9pt, rounded corners=2pt, align=center,
                 text width=11cm, inner sep=4pt},
       arr/.style={-{Stealth[length=1.7mm]}, f17navy},
-      ln/.style={f17navy!60},
-      loop/.style={-{Stealth[length=1.4mm]}, black!50, dashed}]
+      ln/.style={f17navy!60}]
     % audit
     \node[e] (start) at (0,0) {\textbf{Audit} (deterministic): page facts, measured issues, green-hosting check};
     % Q1
-    \node[q] (q1) at (0,-1.35) {\textbf{Q1.} Who looks after the website day to day? \quad{\scriptsize Jev \emph{choice}}};
+    \node[q] (q1) at (0,-1.35) {\textbf{Q1.} Who looks after the website day to day?};
     \foreach \x/\n/\t in {-5.7/a/Content team only, -1.9/b/In-house developers or IT, 1.9/c/External agency, 5.7/d/Hosted platform or central CMS}
       \node[o] (q1\n) at (\x,-2.65) {\t};
     % Q2
-    \node[q] (q2) at (0,-4.25) {\textbf{Q2.} Where is the website hosted? \quad{\scriptsize Jev \emph{choice}}};
+    \node[q] (q2) at (0,-4.25) {\textbf{Q2.} Where is the website hosted?};
     \foreach \x/\n/\t in {-5.7/a/Our own servers, -1.9/b/Shared hosting company, 1.9/c/Public cloud, 5.7/d/Don't know}
       \node[o] (q2\n) at (\x,-5.55) {\t};
     % Q3
-    \node[q] (q3) at (0,-7.15) {\textbf{Q3.} How does the number of visitors vary? \quad{\scriptsize Jev \emph{choice}}};
+    \node[q] (q3) at (0,-7.15) {\textbf{Q3.} How does the number of visitors vary?};
     \foreach \x/\n/\t in {-5.7/a/Steady all the time, -1.9/b/Working hours or term time, 1.9/c/Peaks around events, 5.7/d/Very few visitors}
       \node[o] (q3\n) at (\x,-8.45) {\t};
     % Q4
-    \node[q] (q4) at (0,-10.05) {\textbf{Q4.} Do test or staging copies run all the time? \quad{\scriptsize Jev \emph{choice}}};
+    \node[q] (q4) at (0,-10.05) {\textbf{Q4.} Do test or staging copies run all the time?};
     \foreach \x/\n/\t in {-3.8/a/{Yes, always running}, 0/b/{Switched off when unused, or none}, 3.8/c/Don't know}
       \node[o] (q4\n) at (\x,-11.35) {\t};
     % plan
-    \node[e] (plan) at (0,-13.05) {\textbf{Fix plan}: one Jev request asks, for each candidate fix,\\
-      \emph{noul} (does it apply?) and \emph{score} (priority). Fixes with
-      \mbox{$p\geq0.5$} are ranked; F15 is always included.};
+    \node[e] (plan) at (0,-13.05) {\textbf{Fix plan}: page fixes with a measured issue, plus the hosting\\
+      and idle fixes switched on by the rules (\cref{tab:rules}); F15 is always included.};
     % junctions
     \coordinate (j1) at (0,-3.45); \coordinate (j2) at (0,-6.35);
     \coordinate (j3) at (0,-9.25); \coordinate (j4) at (0,-12.15);
@@ -1269,16 +1281,11 @@ which covers all of them.
     % skip Q2 when green
     \draw[arr, dashed] (j1) -- (7.6,-3.45) -- (7.6,-7.15) -- (q3.east);
     \node[font=\scriptsize, align=right, anchor=east] at (7.5,-4.25) {verified green:\\skip Q2};
-    % clarifying loops
-    \foreach \k in {1,2,3,4}
-      \draw[loop] ([yshift=1.2mm]q\k.west) to[out=180, in=180, looseness=4] ([yshift=-1.2mm]q\k.west);
-    \node[font=\scriptsize, align=right, anchor=east] at (-5.0,-1.35) {confidence $<0.6$:\\clarifying question};
   \end{tikzpicture}
-  \caption{The complete decision tree of the adviser. Each answer in free text is
-  matched by Jev to one option, or chosen directly with a button; below 0.6
-  confidence the adviser asks a clarifying question (dashed loop). Answers do
-  not change the order of the questions; they change the candidate fixes and
-  the context of the final decision (\cref{tab:treeeffects}).}
+  \caption{The complete decision tree of the adviser. The visitor picks one
+  option per question. Answers do not change the order of the questions; they
+  change which fixes are listed and to whom they are addressed
+  (\cref{tab:treeeffects,tab:rules}).}
   \label{fig:tree}
 \end{figure}
 
@@ -1295,68 +1302,55 @@ which covers all of them.
                   & External agency & Technical fixes say ``ask your agency or supplier''. \\
                   & Hosted platform or central CMS & Technical fixes say ``ask your platform or CMS provider''. \\
     \midrule
-    Q2 hosting    & (verified green) & Q2 skipped; F10 (green hosting) removed from the candidates. \\
-                  & Own servers, shared hosting, public cloud or don't know & F10 stays a candidate; the answer is context for Jev's decisions on F10, F11, F12 and F14. \\
+    Q2 hosting    & (verified green) & Q2 skipped; F10 (green hosting) not listed. \\
+                  & Own servers, shared hosting, public cloud or don't know & Input to the rules for F11, F12 and F14 (\cref{tab:rules}). \\
     \midrule
-    Q3 traffic    & Steady all the time & Context: scale to zero (F12) is unlikely to apply. \\
-                  & Working hours or term time & Context: favours scheduled shutdown and right-sizing (F11, F12). \\
-                  & Peaks around events & Context: favours scale to zero and right-sizing (F11, F12). \\
-                  & Very few visitors & Context: favours scale to zero and switching off unused servers (F12, F14). \\
+    Q3 traffic    & Any option & Input to the rules for F11, F12 and F14 (\cref{tab:rules}). \\
     \midrule
-    Q4 test copies & Yes, always running & F13 (shut down test copies) stays a candidate. \\
-                   & Switched off when unused, or none & F13 removed from the candidates. \\
-                   & Don't know & F13 stays a candidate. \\
+    Q4 test copies & Yes, always running, or don't know & F13 (shut down test copies) listed. \\
+                   & Switched off when unused, or none & F13 not listed. \\
     \midrule
-    All paths     & & Page fixes with a measured issue (F01--F09, F16) are candidates; each candidate is kept if Jev gives $p \ge 0.5$ that it applies; F15 (quarterly re-audit) is always kept. \\
+    All paths     & & Page fixes with a measured issue (F01--F09, F16) are listed; F15 (quarterly re-audit) is always listed. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\textbf{Confidence policy.} If the top option's confidence is below a
-threshold (0.6, to be tuned on more sessions), the adviser asks a
-follow-up question instead of choosing. Calibrated probabilities make this
-kind of selective answering possible \cite{deusser2026}.
+\begin{table}[ht]
+  \centering\small
+  \caption{Decision rules for the hosting and idle-infrastructure fixes.
+  ``Own servers'' means the site is not on shared hosting and not on a hosted
+  platform (Q1 is not ``hosted platform'' and Q2 is not ``shared hosting'');
+  when Q2 is skipped it counts as not shared.}
+  \label{tab:rules}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Fix} & \textbf{Listed when} \\
+    \midrule
+    F10 Green hosting or low-carbon region & Green hosting could not be verified. \\
+    F11 Right-size servers & Own servers, and traffic is working hours, event peaks or very low. \\
+    F12 Scale to zero & Own servers, and traffic is event peaks or very low. \\
+    F13 Shut down test copies & Test copies always run, or the user does not know. \\
+    F14 Switch off unused servers & Hosting is own servers or unknown, or traffic is very low. \\
+    F15 Quarterly re-audit & Always. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-\textbf{Example request} to \texttt{POST https://openrouter.ai/api/alpha/decisions}
-\cite{openrouterdecisions} (simplified):
-\begin{lstlisting}[language=json]
-{ "model": "typesafe/jev-1.14",
-  "state": { "audit": { "transfer_mb": 4.1, "requests": 92, "images_mb": 2.6,
-                        "video_autoplay": true, "green_hosting": false },
-             "answers": { "hosting": "our IT department runs it on servers in the basement" } },
-  "questions": {
-    "hosting": { "type": "choice",
-      "instructions": "Where is the website hosted?",
-      "criteria": { "on_premise": "Servers owned and run by the institution",
-                    "shared": "A shared web-hosting plan from a hosting company",
-                    "cloud": "A public cloud provider such as AWS, Azure or Google Cloud",
-                    "unknown": "The user does not know" } },
-    "fix_F02_applies": { "type": "noul",
-      "instructions": "Would replacing auto-playing video with click-to-play reduce this page's data transfer?" } } }
-\end{lstlisting}
-In a test on 11 December 2026 the response was \texttt{"choice":
-"on\_premise"} with probability and confidence 1.0, and a probability of
-0.83 for \texttt{fix\_F02\_applies}; the request used 504 input tokens and
-cost US\$0.00002. Output tokens are not billed \cite{jevdocs}. OpenRouter's
-chat endpoint also offers a ``Jev Router'', but it uses Jev to pick a
-generative model that then writes the answer, so it is not used here.
+\textbf{Footprint.} The adviser calls no model: the plan is computed on the
+server from the page's audit result and the four answers, with no external
+call beyond the measurement itself. Its footprint is therefore the page
+measurement, which the calculator needs anyway, and the transfer of the
+adviser page, shown on the live meter.
 
-\textbf{Footprint accounting.} For each session the prototype records input
-tokens, the number of Jev requests, and the page's own transfer, and shows
-the estimated \COtwo{} of transfer on the live meter. Because TypeSafe does
-not publish energy per request, the meter displays the token count for the
-adviser and states that its energy is not disclosed. For comparison, a
-generative assistant answering five prompts would use about 1.2~Wh
-\cite{elsworth2025}, equal to the energy of transferring about 4~MB under
-SWDM~v4. Measured on the deployed site, a complete session (four answers and
-one plan) used about 3,800 input tokens and cost about US\$0.0002.
-
-\textbf{Alternatives considered.} (a) A generative LLM: most flexible, but
-it uses more energy per query, its output is hard to reproduce and it can
-invent fixes \cite{luccioni2024}. (b) Open JEPA-style encoders
-\cite{assran2023,chen2026vljepa}: open and non-generative, but not trained on
-web pages and would need labelled data; a candidate for future work. (c) Rules
-only: cheapest, but cannot interpret free-text answers.
+\textbf{Alternatives considered.} (a) A generative LLM: most flexible, but it
+uses more energy per query \cite{luccioni2024}, its output is hard to
+reproduce and it can invent fixes. (b) A non-generative decision model: used
+in the first version (Jev, \cref{sec:find-ai}). It interpreted free-text
+answers well, but added a third-party dependency, an undisclosed energy use
+and a running cost for a task that the visitor can do by picking an option.
+(c) Rules on multiple-choice answers: chosen. They are free, reproducible and
+auditable; the cost is that answers cannot be given in the visitor's own
+words.
 
 % ---------------------------------------------------------------------------
 \section{Audit data}
@@ -1465,16 +1459,16 @@ page, is at \url{https://right-size.cloud.run/universities} \cite{rightsizeresul
    & \nolinkurl{/az/content/laq_vasitlri} & 1.29 & 0.192 & C & under \\
    & \nolinkurl{/az/content/bdunun_nkiaf_proqram} & 1.29 & 0.192 & C & under \\
   \midrule
-  Arizona State & \nolinkurl{/about} & 17.26 & 2.089 & F & \textbf{over} \\
-   & \nolinkurl{/athletics} & 9.03 & 1.093 & F & \textbf{over} \\
-   & \nolinkurl{/research} & 8.74 & 1.058 & F & \textbf{over} \\
-   & \nolinkurl{/} (home) & 7.98 & 0.966 & F & under \\
-   & \nolinkurl{/news-events} & 6.78 & 0.821 & F & \textbf{over} \\
-   & \nolinkurl{/giving} & 5.25 & 0.635 & F & \textbf{over} \\
-   & \nolinkurl{/president} & 5.02 & 0.607 & F & \textbf{over} \\
-   & \nolinkurl{/academics} & 4.08 & 0.494 & F & \textbf{over} \\
-   & \nolinkurl{/admission} & 4.02 & 0.486 & F & \textbf{over} \\
-   & \nolinkurl{/alumni} & 3.85 & 0.466 & F & \textbf{over} \\
+  Arizona State & \nolinkurl{/about} & 17.26 & 2.558 & F & \textbf{over} \\
+   & \nolinkurl{/athletics} & 9.03 & 1.338 & F & \textbf{over} \\
+   & \nolinkurl{/research} & 8.74 & 1.296 & F & \textbf{over} \\
+   & \nolinkurl{/} (home) & 7.98 & 1.183 & F & \textbf{over} \\
+   & \nolinkurl{/news-events} & 6.78 & 1.005 & F & \textbf{over} \\
+   & \nolinkurl{/giving} & 5.25 & 0.777 & F & \textbf{over} \\
+   & \nolinkurl{/president} & 5.02 & 0.743 & F & \textbf{over} \\
+   & \nolinkurl{/academics} & 4.08 & 0.605 & F & \textbf{over} \\
+   & \nolinkurl{/admission} & 4.02 & 0.595 & F & \textbf{over} \\
+   & \nolinkurl{/alumni} & 3.85 & 0.570 & F & \textbf{over} \\
   \midrule
   Istanbul Technical & \nolinkurl{/} (home) & 12.79 & 1.896 & F & \textbf{over} \\
    & \nolinkurl{/en} (home) & 7.56 & 1.120 & F & \textbf{over} \\
@@ -1487,27 +1481,27 @@ page, is at \url{https://right-size.cloud.run/universities} \cite{rightsizeresul
    & \nolinkurl{/tum-bolumler} & 0.84 & 0.124 & B & under \\
    & \nolinkurl{/duyurular} & 0.83 & 0.123 & B & under \\
   \midrule
-  Stellenbosch & \nolinkurl{/en/faculties/agrisciences} & 17.98 & 2.176 & F & \textbf{over} \\
-   & \nolinkurl{/en/faculties/economy} & 17.52 & 2.121 & F & \textbf{over} \\
-   & \nolinkurl{/en} (home) & 16.90 & 2.045 & F & \textbf{over} \\
-   & \nolinkurl{/en/faculties/medicine} & 11.48 & 1.390 & F & \textbf{over} \\
-   & \nolinkurl{/en/research-innovation} & 7.06 & 0.854 & F & \textbf{over} \\
-   & \nolinkurl{/en/faculties/science} & 2.26 & 0.273 & D & under \\
-   & \nolinkurl{/en/students/undergraduate-bursaries-loans/bu...} & 1.40 & 0.169 & C & under \\
-   & \nolinkurl{/en/apply/undergrad/apply-0/how-apply} & 1.36 & 0.165 & C & under \\
-   & \nolinkurl{/en/students/final-admission} & 1.31 & 0.158 & C & under \\
-   & \nolinkurl{/en/apply/undergrad/apply-0/closing-dates} & 0.87 & 0.105 & B & under \\
+  Stellenbosch & \nolinkurl{/en/faculties/agrisciences} & 17.98 & 2.665 & F & \textbf{over} \\
+   & \nolinkurl{/en/faculties/economy} & 17.52 & 2.597 & F & \textbf{over} \\
+   & \nolinkurl{/en} (home) & 16.90 & 2.504 & F & \textbf{over} \\
+   & \nolinkurl{/en/faculties/medicine} & 11.48 & 1.702 & F & \textbf{over} \\
+   & \nolinkurl{/en/research-innovation} & 7.06 & 1.046 & F & \textbf{over} \\
+   & \nolinkurl{/en/faculties/science} & 2.26 & 0.334 & E & under \\
+   & \nolinkurl{/en/students/undergraduate-bursaries-loans/bu...} & 1.40 & 0.207 & C & under \\
+   & \nolinkurl{/en/apply/undergrad/apply-0/how-apply} & 1.36 & 0.202 & C & under \\
+   & \nolinkurl{/en/students/final-admission} & 1.31 & 0.193 & C & under \\
+   & \nolinkurl{/en/apply/undergrad/apply-0/closing-dates} & 0.87 & 0.128 & B & under \\
   \midrule
-  American U.\ Sharjah & \nolinkurl{/prospective-students} & 7.78 & 0.942 & F & \textbf{over} \\
-   & \nolinkurl{/} (home) & 6.13 & 0.742 & F & under \\
-   & \nolinkurl{/resources} & 5.25 & 0.635 & F & \textbf{over} \\
-   & \nolinkurl{/life-at-aus/empowering-every-student-accessi...} & 4.97 & 0.601 & F & \textbf{over} \\
-   & \nolinkurl{/alumni} & 4.39 & 0.531 & F & \textbf{over} \\
-   & \nolinkurl{/current-students} & 3.56 & 0.431 & F & \textbf{over} \\
-   & \nolinkurl{/faculty-and-staff} & 3.37 & 0.408 & F & \textbf{over} \\
-   & \nolinkurl{/leadership} & 3.14 & 0.380 & F & \textbf{over} \\
-   & \nolinkurl{/colleges-and-schools} & 3.07 & 0.372 & F & \textbf{over} \\
-   & \nolinkurl{/tour} & 1.02 & 0.123 & B & under \\
+  American U.\ Sharjah & \nolinkurl{/prospective-students} & 7.78 & 1.153 & F & \textbf{over} \\
+   & \nolinkurl{/} (home) & 6.13 & 0.908 & F & under \\
+   & \nolinkurl{/resources} & 5.25 & 0.777 & F & \textbf{over} \\
+   & \nolinkurl{/life-at-aus/empowering-every-student-accessi...} & 4.97 & 0.736 & F & \textbf{over} \\
+   & \nolinkurl{/alumni} & 4.39 & 0.650 & F & \textbf{over} \\
+   & \nolinkurl{/current-students} & 3.56 & 0.527 & F & \textbf{over} \\
+   & \nolinkurl{/faculty-and-staff} & 3.37 & 0.499 & F & \textbf{over} \\
+   & \nolinkurl{/leadership} & 3.14 & 0.466 & F & \textbf{over} \\
+   & \nolinkurl{/colleges-and-schools} & 3.07 & 0.455 & F & \textbf{over} \\
+   & \nolinkurl{/tour} & 1.02 & 0.151 & C & under \\
 \end{longtable}
 }
 

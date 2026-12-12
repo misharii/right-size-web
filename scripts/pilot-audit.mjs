@@ -76,17 +76,19 @@ const results = await Promise.all(
     const med = sorted[Math.floor(RUNS / 2)];
     const host = new URL(med.finalUrl).hostname;
     const gc = await green(host);
-    const grams = model.perByte(med.transfer, gc.green);
-    const gramsGlobal = model.perByte(med.transfer, false);
+    // No green-hosting adjustment: the Greencheck often sees a CDN, not the origin.
+    const gramsGreenAdjusted = model.perByte(med.transfer, gc.green);
+    const grams = model.perByte(med.transfer, false);
+    const gramsGlobal = grams;
     console.error(`${name}: ${(med.transfer / 1e6).toFixed(2)} MB, ${grams.toFixed(3)} g`);
     return {
       name, country, url, ...med, host, ...gc,
       runsTransfer: runs.map((r) => r.transfer),
-      grams, gramsGlobal, rating: rating(grams),
+      grams, gramsGlobal, ...(gc.green ? { gramsGreenAdjusted } : {}), rating: rating(grams),
       underHomeLimit: grams < 1, underPageLimit: grams < 0.35,
     };
   }),
 );
-const out = { measuredAt: new Date().toISOString(), method: 'PSI mobile, 3 runs, median transfer; CO2.js SWDM v4 global grid', results };
+const out = { measuredAt: new Date().toISOString(), method: 'PSI mobile, 3 runs, median transfer; CO2.js SWDM v4 global grid, no green-hosting adjustment (gramsGreenAdjusted: with it)', results };
 writeFileSync(process.argv[2] ?? 'pilot.json', JSON.stringify(out, null, 2));
 console.error('written');

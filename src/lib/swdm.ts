@@ -4,10 +4,15 @@ import { co2 } from '@tgwf/co2';
 
 const model = new co2({ model: 'swd', version: 4 });
 
-/** Grams CO2e for transferring `bytes`, global grid intensity (494 g/kWh). */
-export function gramsForBytes(bytes: number, green = false): number {
+/**
+ * Grams CO2e for transferring `bytes`, global grid intensity (494 g/kWh).
+ * No green-hosting adjustment: the Greencheck often sees a CDN rather than the
+ * origin servers, so green hosting is reported as a separate fact instead
+ * (paper, Appendix C).
+ */
+export function gramsForBytes(bytes: number): number {
   if (!Number.isFinite(bytes) || bytes <= 0) return 0;
-  return Number(model.perByte(bytes, green));
+  return Number(model.perByte(bytes, false));
 }
 
 /** SWDM v4 total energy intensity, kWh per GB (operational + embodied). */

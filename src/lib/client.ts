@@ -23,8 +23,6 @@ export async function post<T>(url: string, body: unknown): Promise<T> {
   });
   const data = (await res.json().catch(() => ({}))) as any;
   if (!res.ok || data.error) throw new Error(data.error || `Request failed (${res.status})`);
-  if (data.usage) window.dispatchEvent(new CustomEvent('rs:usage', { detail: data.usage }));
-  if (data.plan?.usage) window.dispatchEvent(new CustomEvent('rs:usage', { detail: data.plan.usage }));
   return data as T;
 }
 

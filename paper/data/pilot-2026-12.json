@@ -1,6 +1,6 @@
 {
   "measuredAt": "2026-12-11T16:02:38.674Z",
-  "method": "PSI mobile, 3 runs, median transfer; CO2.js SWDM v4 global grid",
+  "method": "PSI mobile, 3 runs, median transfer; CO2.js SWDM v4 global grid, no green-hosting adjustment (gramsGreenAdjusted: with it)",
   "results": [
     {
       "name": "King Saud University",
@@ -115,11 +115,12 @@
         8295890,
         8295890
       ],
-      "grams": 1.0040515667,
+      "grams": 1.229450898,
       "gramsGlobal": 1.229450898,
       "rating": "F",
       "underHomeLimit": false,
-      "underPageLimit": false
+      "underPageLimit": false,
+      "gramsGreenAdjusted": 1.0040515667
     },
     {
       "name": "Istanbul Technical University",
@@ -197,11 +198,12 @@
         16898911,
         16898306
       ],
-      "grams": 2.0452751983299997,
+      "grams": 2.5044186102,
       "gramsGlobal": 2.5044186102,
       "rating": "F",
       "underHomeLimit": false,
-      "underPageLimit": false
+      "underPageLimit": false,
+      "gramsGreenAdjusted": 2.0452751983299997
     },
     {
       "name": "American University of Sharjah",
@@ -239,11 +241,12 @@
         6129085,
         6128480
       ],
-      "grams": 0.7417299344,
+      "grams": 0.908240736,
       "gramsGlobal": 0.908240736,
       "rating": "F",
       "underHomeLimit": true,
-      "underPageLimit": false
+      "underPageLimit": false,
+      "gramsGreenAdjusted": 0.7417299344
     }
   ]
 }

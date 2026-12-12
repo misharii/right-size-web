@@ -1,6 +1,6 @@
 {
   "measuredAt": "2026-12-11T16:02:38.674Z",
-  "method": "PSI mobile, 3 runs, median transfer; CO2.js SWDM v4 global grid",
+  "method": "PSI mobile, 3 runs, median transfer; CO2.js SWDM v4 global grid, no green-hosting adjustment (gramsGreenAdjusted: with it)",
   "universities": [
     {
       "name": "American University of Sharjah",
@@ -11,13 +11,14 @@
       "requests": 140,
       "imagesShare": 0.492,
       "videoShare": 0,
-      "grams": 0.742,
+      "grams": 0.908,
       "rating": "F",
       "green": true,
       "greenVia": "Cloudflare",
       "underHomeLimit": true,
       "afterBytes": 5483704,
-      "afterGrams": 0.664
+      "afterGrams": 0.813,
+      "gramsGreenAdjusted": 0.742
     },
     {
       "name": "Arizona State University",
@@ -28,13 +29,14 @@
       "requests": 69,
       "imagesShare": 0.419,
       "videoShare": 0.295,
-      "grams": 1.004,
+      "grams": 1.229,
       "rating": "F",
       "green": true,
       "greenVia": "Cloudflare",
       "underHomeLimit": false,
       "afterBytes": 5656945,
-      "afterGrams": 0.685
+      "afterGrams": 0.838,
+      "gramsGreenAdjusted": 1.004
     },
     {
       "name": "Baku State University",
@@ -96,13 +98,14 @@
       "requests": 111,
       "imagesShare": 0.118,
       "videoShare": 0.8,
-      "grams": 2.045,
+      "grams": 2.504,
       "rating": "F",
       "green": true,
       "greenVia": "Cloudflare",
       "underHomeLimit": false,
       "afterBytes": 2353903,
-      "afterGrams": 0.285
+      "afterGrams": 0.349,
+      "gramsGreenAdjusted": 2.045
     }
   ]
 }

@@ -1,18 +1,18 @@
 {
   "measuredAt": "2026-12-11T19:01:21.864Z",
-  "method": "Right-Size calculator, site mode: up to 10 pages per site (home-page links and sitemap, at most two per section; duplicates replaced); one PageSpeed Insights run per page, mobile, first visit; CO2.js SWDM v4, global grid",
+  "method": "Right-Size calculator, site mode: up to 10 pages per site (home-page links and sitemap, at most two per section; duplicates replaced); one PageSpeed Insights run per page, mobile, first visit; CO2.js SWDM v4, global grid, no green-hosting adjustment (gramsGreenAdjusted: with it)",
   "totals": {
     "pages": 60,
-    "overLimit": 33,
-    "meanGrams": 0.835,
+    "overLimit": 34,
+    "meanGrams": 0.923,
     "mediaShare": 0.705,
     "ratingCounts": {
       "A+": 0,
       "A": 0,
-      "B": 4,
-      "C": 10,
-      "D": 2,
-      "E": 9,
+      "B": 3,
+      "C": 11,
+      "D": 1,
+      "E": 10,
       "F": 35
     }
   },
@@ -23,12 +23,12 @@
       "slug": "american-university-of-sharjah",
       "site": "https://www.aus.edu",
       "pagesMeasured": 10,
-      "meanGrams": 0.516,
+      "meanGrams": 0.632,
       "siteRating": "F",
       "overLimit": 8,
       "totalBytes": 42673340,
       "mediaShare": 0.324,
-      "meanAfterGrams": 0.465,
+      "meanAfterGrams": 0.57,
       "afterRating": "F",
       "fixCount": {
         "F01": 9,
@@ -41,13 +41,13 @@
       "heaviest": {
         "path": "/prospective-students",
         "url": "https://www.aus.edu/prospective-students",
-        "grams": 0.942,
+        "grams": 1.153,
         "transferBytes": 7781984
       },
       "lightest": {
         "path": "/tour",
         "url": "https://www.aus.edu/tour",
-        "grams": 0.123
+        "grams": 0.151
       },
       "pages": [
         {
@@ -57,11 +57,11 @@
           "transferBytes": 7781984,
           "requests": 171,
           "mediaShare": 0.498,
-          "grams": 0.942,
+          "grams": 1.153,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.921,
+          "afterGrams": 1.128,
           "largest": {
             "url": "https://www.aus.edu/sites/default/files/chbe_flyer.png",
             "type": "Image",
@@ -75,7 +75,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:52:48.048Z"
+          "measuredAt": "2026-12-11T18:52:48.048Z",
+          "gramsGreenAdjusted": 0.942
         },
         {
           "path": "/",
@@ -84,11 +85,11 @@
           "transferBytes": 6128813,
           "requests": 140,
           "mediaShare": 0.493,
-          "grams": 0.742,
+          "grams": 0.908,
           "rating": "F",
           "limit": 1,
           "underLimit": true,
-          "afterGrams": 0.668,
+          "afterGrams": 0.818,
           "largest": {
             "url": "https://www.aus.edu/sites/default/files/aus-banners-ex/option_1a.jpg",
             "type": "Image",
@@ -102,7 +103,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:52:38.772Z"
+          "measuredAt": "2026-12-11T18:52:38.772Z",
+          "gramsGreenAdjusted": 0.742
         },
         {
           "path": "/resources",
@@ -111,11 +113,11 @@
           "transferBytes": 5245579,
           "requests": 131,
           "mediaShare": 0.397,
-          "grams": 0.635,
+          "grams": 0.777,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.528,
+          "afterGrams": 0.646,
           "largest": {
             "url": "https://www.aus.edu/sites/default/files/publications/img/fee_payment_guide_undergraduate_spring.jpg",
             "type": "Image",
@@ -129,7 +131,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:53:22.233Z"
+          "measuredAt": "2026-12-11T18:53:22.233Z",
+          "gramsGreenAdjusted": 0.635
         },
         {
           "path": "/life-at-aus/empowering-every-student-accessibility-support",
@@ -138,11 +141,11 @@
           "transferBytes": 4967996,
           "requests": 122,
           "mediaShare": 0.379,
-          "grams": 0.601,
+          "grams": 0.736,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.476,
+          "afterGrams": 0.583,
           "largest": {
             "url": "https://www.aus.edu/sites/default/files/ext/page-ex/banner/office_of_research_graduate_studies_-min.jpg",
             "type": "Image",
@@ -156,7 +159,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:53:17.912Z"
+          "measuredAt": "2026-12-11T18:53:17.912Z",
+          "gramsGreenAdjusted": 0.601
         },
         {
           "path": "/alumni",
@@ -165,11 +169,11 @@
           "transferBytes": 4387270,
           "requests": 130,
           "mediaShare": 0.293,
-          "grams": 0.531,
+          "grams": 0.65,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.459,
+          "afterGrams": 0.562,
           "largest": {
             "url": "https://www.aus.edu/sites/default/files/ext/page-ex/banner/alumni_banner_1.jpg",
             "type": "Image",
@@ -183,7 +187,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:52:59.752Z"
+          "measuredAt": "2026-12-11T18:52:59.752Z",
+          "gramsGreenAdjusted": 0.531
         },
         {
           "path": "/current-students",
@@ -192,11 +197,11 @@
           "transferBytes": 3559178,
           "requests": 102,
           "mediaShare": 0.154,
-          "grams": 0.431,
+          "grams": 0.527,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.371,
+          "afterGrams": 0.454,
           "largest": {
             "url": "https://www.aus.edu/sites/default/files/current_students.jpg",
             "type": "Image",
@@ -210,7 +215,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:52:44.461Z"
+          "measuredAt": "2026-12-11T18:52:44.461Z",
+          "gramsGreenAdjusted": 0.431
         },
         {
           "path": "/faculty-and-staff",
@@ -219,11 +225,11 @@
           "transferBytes": 3369435,
           "requests": 102,
           "mediaShare": 0.105,
-          "grams": 0.408,
+          "grams": 0.499,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.371,
+          "afterGrams": 0.454,
           "largest": {
             "url": "https://www.aus.edu/sites/default/files/faculty_and_staff.jpg",
             "type": "Image",
@@ -237,7 +243,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:52:59.128Z"
+          "measuredAt": "2026-12-11T18:52:59.128Z",
+          "gramsGreenAdjusted": 0.408
         },
         {
           "path": "/leadership",
@@ -246,11 +253,11 @@
           "transferBytes": 3142323,
           "requests": 102,
           "mediaShare": 0.033,
-          "grams": 0.38,
+          "grams": 0.466,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.373,
+          "afterGrams": 0.457,
           "largest": {
             "url": "https://www.aus.edu/sites/all/themes/aus/images/foot-logo.png",
             "type": "Image",
@@ -264,7 +271,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:52:59.307Z"
+          "measuredAt": "2026-12-11T18:52:59.307Z",
+          "gramsGreenAdjusted": 0.38
         },
         {
           "path": "/colleges-and-schools",
@@ -273,11 +281,11 @@
           "transferBytes": 3072586,
           "requests": 104,
           "mediaShare": 0.048,
-          "grams": 0.372,
+          "grams": 0.455,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.363,
+          "afterGrams": 0.444,
           "largest": {
             "url": "https://www.aus.edu/sites/all/themes/aus/images/foot-logo.png",
             "type": "Image",
@@ -291,7 +299,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:53:14.839Z"
+          "measuredAt": "2026-12-11T18:53:14.839Z",
+          "gramsGreenAdjusted": 0.372
         },
         {
           "path": "/tour",
@@ -300,11 +309,11 @@
           "transferBytes": 1018176,
           "requests": 25,
           "mediaShare": 0.524,
-          "grams": 0.123,
-          "rating": "B",
+          "grams": 0.151,
+          "rating": "C",
           "limit": 0.35,
           "underLimit": true,
-          "afterGrams": 0.123,
+          "afterGrams": 0.151,
           "largest": {
             "url": "https://www.aus.edu/sites/all/modules/aus_vr_tour/assets/map.jpg",
             "type": "Image",
@@ -314,7 +323,8 @@
             "F04",
             "F07"
           ],
-          "measuredAt": "2026-12-11T18:52:32.833Z"
+          "measuredAt": "2026-12-11T18:52:32.833Z",
+          "gramsGreenAdjusted": 0.123
         }
       ]
     },
@@ -324,12 +334,12 @@
       "slug": "arizona-state-university",
       "site": "https://www.asu.edu",
       "pagesMeasured": 10,
-      "meanGrams": 0.871,
+      "meanGrams": 1.067,
       "siteRating": "F",
-      "overLimit": 9,
+      "overLimit": 10,
       "totalBytes": 72003241,
       "mediaShare": 0.645,
-      "meanAfterGrams": 0.431,
+      "meanAfterGrams": 0.528,
       "afterRating": "F",
       "fixCount": {
         "F01": 10,
@@ -343,13 +353,13 @@
       "heaviest": {
         "path": "/about",
         "url": "https://www.asu.edu/about",
-        "grams": 2.089,
+        "grams": 2.558,
         "transferBytes": 17258588
       },
       "lightest": {
         "path": "/alumni",
         "url": "https://www.asu.edu/alumni",
-        "grams": 0.466
+        "grams": 0.57
       },
       "pages": [
         {
@@ -359,11 +369,11 @@
           "transferBytes": 17258588,
           "requests": 65,
           "mediaShare": 0.807,
-          "grams": 2.089,
+          "grams": 2.558,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.414,
+          "afterGrams": 0.507,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2024-09/240828%20Hero%20Video%20Updates%20About%201920x1080%20H264%20FINAL-small.mp4",
             "type": "Media",
@@ -378,7 +388,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:54:36.982Z"
+          "measuredAt": "2026-12-11T18:54:36.982Z",
+          "gramsGreenAdjusted": 2.089
         },
         {
           "path": "/athletics",
@@ -387,11 +398,11 @@
           "transferBytes": 9029209,
           "requests": 75,
           "mediaShare": 0.626,
-          "grams": 1.093,
+          "grams": 1.338,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.536,
+          "afterGrams": 0.656,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2026-12/12%20from%20Sun%20Devil%20Football%20recognized%20by%20Big%2012%20in%20All-Conference%20Postseason%20Awards.webp",
             "type": "Image",
@@ -405,7 +416,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:54:14.306Z"
+          "measuredAt": "2026-12-11T18:54:14.306Z",
+          "gramsGreenAdjusted": 1.093
         },
         {
           "path": "/research",
@@ -414,11 +426,11 @@
           "transferBytes": 8742030,
           "requests": 52,
           "mediaShare": 0.735,
-          "grams": 1.058,
+          "grams": 1.296,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.421,
+          "afterGrams": 0.516,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2023-06/KE-HomepageBanner-2023.mp4",
             "type": "Media",
@@ -432,7 +444,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:54:12.268Z"
+          "measuredAt": "2026-12-11T18:54:12.268Z",
+          "gramsGreenAdjusted": 1.058
         },
         {
           "path": "/",
@@ -441,11 +454,11 @@
           "transferBytes": 7979382,
           "requests": 51,
           "mediaShare": 0.741,
-          "grams": 0.966,
+          "grams": 1.183,
           "rating": "F",
           "limit": 1,
-          "underLimit": true,
-          "afterGrams": 0.638,
+          "underLimit": false,
+          "afterGrams": 0.781,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2026-12/international_homepage-720p.mp4",
             "type": "Media",
@@ -459,7 +472,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:53:53.512Z"
+          "measuredAt": "2026-12-11T18:53:53.512Z",
+          "gramsGreenAdjusted": 0.966
         },
         {
           "path": "/news-events",
@@ -468,11 +482,11 @@
           "transferBytes": 6782299,
           "requests": 55,
           "mediaShare": 0.573,
-          "grams": 0.821,
+          "grams": 1.005,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.619,
+          "afterGrams": 0.758,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2024-05/20240416%20DecaTechnologiesMicroelectronics_047.jpg",
             "type": "Image",
@@ -485,7 +499,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:53:54.498Z"
+          "measuredAt": "2026-12-11T18:53:54.498Z",
+          "gramsGreenAdjusted": 0.821
         },
         {
           "path": "/giving",
@@ -494,11 +509,11 @@
           "transferBytes": 5245409,
           "requests": 32,
           "mediaShare": 0.654,
-          "grams": 0.635,
+          "grams": 0.777,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.3,
+          "afterGrams": 0.367,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2025-04/CFheaderVideoV2.mp4",
             "type": "Media",
@@ -512,7 +527,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:54:28.911Z"
+          "measuredAt": "2026-12-11T18:54:28.911Z",
+          "gramsGreenAdjusted": 0.635
         },
         {
           "path": "/president",
@@ -521,11 +537,11 @@
           "transferBytes": 5016449,
           "requests": 31,
           "mediaShare": 0.602,
-          "grams": 0.607,
+          "grams": 0.743,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.305,
+          "afterGrams": 0.374,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2022-03/2.jpg",
             "type": "Image",
@@ -538,7 +554,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:54:27.919Z"
+          "measuredAt": "2026-12-11T18:54:27.919Z",
+          "gramsGreenAdjusted": 0.607
         },
         {
           "path": "/academics",
@@ -547,11 +564,11 @@
           "transferBytes": 4083578,
           "requests": 45,
           "mediaShare": 0.433,
-          "grams": 0.494,
+          "grams": 0.605,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.31,
+          "afterGrams": 0.38,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2022-11/asu.edu_.academics-360p.mp4",
             "type": "Media",
@@ -565,7 +582,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:53:54.636Z"
+          "measuredAt": "2026-12-11T18:53:54.636Z",
+          "gramsGreenAdjusted": 0.494
         },
         {
           "path": "/admission",
@@ -574,11 +592,11 @@
           "transferBytes": 4017324,
           "requests": 48,
           "mediaShare": 0.425,
-          "grams": 0.486,
+          "grams": 0.595,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.334,
+          "afterGrams": 0.409,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2022-11/asu.edu_.admission-360p.mp4",
             "type": "Media",
@@ -592,7 +610,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:54:09.131Z"
+          "measuredAt": "2026-12-11T18:54:09.131Z",
+          "gramsGreenAdjusted": 0.486
         },
         {
           "path": "/alumni",
@@ -601,11 +620,11 @@
           "transferBytes": 3848973,
           "requests": 48,
           "mediaShare": 0.189,
-          "grams": 0.466,
+          "grams": 0.57,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.436,
+          "afterGrams": 0.534,
           "largest": {
             "url": "https://www.asu.edu/sites/default/files/2022-02/people.jpeg",
             "type": "Image",
@@ -618,7 +637,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:54:24.183Z"
+          "measuredAt": "2026-12-11T18:54:24.183Z",
+          "gramsGreenAdjusted": 0.466
         }
       ]
     },
@@ -1271,7 +1291,7 @@
           "underLimit": false,
           "afterGrams": 0.565,
           "largest": {
-            "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i11!2i1289!3i878!4i256!2m1!1e1!3m12!2sen!3sSA!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m2!1e3!5f2!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=21479",
+            "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i11!2i1289!3i878!4i256!2m1!1e1!3m12!2sen!3sSA!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m2!1e3!5f2!23i47083502&key=REDACTED&token=REDACTED",
             "type": "Image",
             "bytes": 272246
           },
@@ -1531,13 +1551,13 @@
       "slug": "stellenbosch-university",
       "site": "https://www.su.ac.za",
       "pagesMeasured": 10,
-      "meanGrams": 0.946,
+      "meanGrams": 1.158,
       "siteRating": "F",
       "overLimit": 5,
       "totalBytes": 78130983,
       "mediaShare": 0.781,
-      "meanAfterGrams": 0.237,
-      "afterRating": "D",
+      "meanAfterGrams": 0.291,
+      "afterRating": "E",
       "fixCount": {
         "F01": 6,
         "F04": 10,
@@ -1550,13 +1570,13 @@
       "heaviest": {
         "path": "/en/faculties/agrisciences",
         "url": "https://www.su.ac.za/en/faculties/agrisciences",
-        "grams": 2.176,
+        "grams": 2.665,
         "transferBytes": 17980300
       },
       "lightest": {
         "path": "/en/apply/undergrad/apply-0/closing-dates",
         "url": "https://www.su.ac.za/en/apply/undergrad/apply-0/closing-dates",
-        "grams": 0.105
+        "grams": 0.128
       },
       "pages": [
         {
@@ -1566,11 +1586,11 @@
           "transferBytes": 17980300,
           "requests": 98,
           "mediaShare": 0.855,
-          "grams": 2.176,
+          "grams": 2.665,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.381,
+          "afterGrams": 0.467,
           "largest": {
             "url": "https://files.su.ac.za/public/faculty-agriscience/images/2025-06/faculty-agriscience-4.jpg",
             "type": "Image",
@@ -1584,7 +1604,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:59:09.197Z"
+          "measuredAt": "2026-12-11T18:59:09.197Z",
+          "gramsGreenAdjusted": 2.176
         },
         {
           "path": "/en/faculties/economy",
@@ -1593,11 +1614,11 @@
           "transferBytes": 17523674,
           "requests": 75,
           "mediaShare": 0.853,
-          "grams": 2.121,
+          "grams": 2.597,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.329,
+          "afterGrams": 0.403,
           "largest": {
             "url": "https://files.su.ac.za/public/economic-and-management-sciences/images/2025-06/faculty-ems-our-social-impact-option-2.jpg",
             "type": "Image",
@@ -1611,7 +1632,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:59:09.062Z"
+          "measuredAt": "2026-12-11T18:59:09.062Z",
+          "gramsGreenAdjusted": 2.121
         },
         {
           "path": "/en",
@@ -1620,11 +1642,11 @@
           "transferBytes": 16898934,
           "requests": 111,
           "mediaShare": 0.918,
-          "grams": 2.045,
+          "grams": 2.504,
           "rating": "F",
           "limit": 1,
           "underLimit": false,
-          "afterGrams": 0.285,
+          "afterGrams": 0.349,
           "largest": {
             "url": "https://files.su.ac.za/public/stellenbosch-university/videos/2026-09/web-background-video.mp4",
             "type": "Media",
@@ -1639,7 +1661,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:58:54.455Z"
+          "measuredAt": "2026-12-11T18:58:54.455Z",
+          "gramsGreenAdjusted": 2.045
         },
         {
           "path": "/en/faculties/medicine",
@@ -1648,11 +1671,11 @@
           "transferBytes": 11484822,
           "requests": 130,
           "mediaShare": 0.735,
-          "grams": 1.39,
+          "grams": 1.702,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.41,
+          "afterGrams": 0.502,
           "largest": {
             "url": "https://files.su.ac.za/public/faculty-medicine-and-health-sciences/videos/2025-12/70th-website-banner1.mp4",
             "type": "Media",
@@ -1667,7 +1690,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:59:14.555Z"
+          "measuredAt": "2026-12-11T18:59:14.555Z",
+          "gramsGreenAdjusted": 1.39
         },
         {
           "path": "/en/research-innovation",
@@ -1676,11 +1700,11 @@
           "transferBytes": 7056499,
           "requests": 94,
           "mediaShare": 0.807,
-          "grams": 0.854,
+          "grams": 1.046,
           "rating": "F",
           "limit": 0.35,
           "underLimit": false,
-          "afterGrams": 0.189,
+          "afterGrams": 0.231,
           "largest": {
             "url": "https://files.su.ac.za/public/stellenbosch-university/images/2025-09/research-enviromentpng.png",
             "type": "Image",
@@ -1694,7 +1718,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:58:55.619Z"
+          "measuredAt": "2026-12-11T18:58:55.619Z",
+          "gramsGreenAdjusted": 0.854
         },
         {
           "path": "/en/faculties/science",
@@ -1703,11 +1728,11 @@
           "transferBytes": 2255297,
           "requests": 73,
           "mediaShare": 0.389,
-          "grams": 0.273,
-          "rating": "D",
+          "grams": 0.334,
+          "rating": "E",
           "limit": 0.35,
           "underLimit": true,
-          "afterGrams": 0.183,
+          "afterGrams": 0.224,
           "largest": {
             "url": "https://files.su.ac.za/public/science/images/2025-08/first-year-science-student-asking-question-chemistry.jpg",
             "type": "Image",
@@ -1721,7 +1746,8 @@
             "F08",
             "F09"
           ],
-          "measuredAt": "2026-12-11T18:58:54.691Z"
+          "measuredAt": "2026-12-11T18:58:54.691Z",
+          "gramsGreenAdjusted": 0.273
         },
         {
           "path": "/en/students/undergraduate-bursaries-loans/bursaries-su-external-donors",
@@ -1730,11 +1756,11 @@
           "transferBytes": 1397638,
           "requests": 79,
           "mediaShare": 0.04,
-          "grams": 0.169,
+          "grams": 0.207,
           "rating": "C",
           "limit": 0.35,
           "underLimit": true,
-          "afterGrams": 0.169,
+          "afterGrams": 0.207,
           "largest": {
             "url": "https://files.su.ac.za/public/styles/hero_small/public/undergraduate-bursaries-loans/images/2025-08/bursaries-headerjpg.jpg?itok=GQ07UM6O",
             "type": "Image",
@@ -1746,7 +1772,8 @@
             "F07",
             "F08"
           ],
-          "measuredAt": "2026-12-11T18:59:30.056Z"
+          "measuredAt": "2026-12-11T18:59:30.056Z",
+          "gramsGreenAdjusted": 0.169
         },
         {
           "path": "/en/apply/undergrad/apply-0/how-apply",
@@ -1755,11 +1782,11 @@
           "transferBytes": 1362989,
           "requests": 79,
           "mediaShare": 0.074,
-          "grams": 0.165,
+          "grams": 0.202,
           "rating": "C",
           "limit": 0.35,
           "underLimit": true,
-          "afterGrams": 0.165,
+          "afterGrams": 0.202,
           "largest": {
             "url": "https://files.su.ac.za/public/styles/hero_small/public/undergraduate-maties/images/2025-11/study-su-hero-msjpg.jpg?itok=y2l9N5Lf",
             "type": "Image",
@@ -1771,7 +1798,8 @@
             "F07",
             "F08"
           ],
-          "measuredAt": "2026-12-11T18:59:22.533Z"
+          "measuredAt": "2026-12-11T18:59:22.533Z",
+          "gramsGreenAdjusted": 0.165
         },
         {
           "path": "/en/students/final-admission",
@@ -1780,11 +1808,11 @@
           "transferBytes": 1305028,
           "requests": 75,
           "mediaShare": 0.019,
-          "grams": 0.158,
+          "grams": 0.193,
           "rating": "C",
           "limit": 0.35,
           "underLimit": true,
-          "afterGrams": 0.158,
+          "afterGrams": 0.193,
           "largest": {
             "url": "https://www.skynettechnologies.com/sites/default/files/skynettechnologies.svg",
             "type": "Image",
@@ -1796,7 +1824,8 @@
             "F07",
             "F08"
           ],
-          "measuredAt": "2026-12-11T18:59:29.582Z"
+          "measuredAt": "2026-12-11T18:59:29.582Z",
+          "gramsGreenAdjusted": 0.158
         },
         {
           "path": "/en/apply/undergrad/apply-0/closing-dates",
@@ -1805,11 +1834,11 @@
           "transferBytes": 865802,
           "requests": 46,
           "mediaShare": 0.018,
-          "grams": 0.105,
+          "grams": 0.128,
           "rating": "B",
           "limit": 0.35,
           "underLimit": true,
-          "afterGrams": 0.105,
+          "afterGrams": 0.128,
           "largest": {
             "url": "https://www.su.ac.za/themes/custom/su2023/images/logo.svg",
             "type": "Image",
@@ -1820,7 +1849,8 @@
             "F07",
             "F08"
           ],
-          "measuredAt": "2026-12-11T18:59:18.362Z"
+          "measuredAt": "2026-12-11T18:59:18.362Z",
+          "gramsGreenAdjusted": 0.105
         }
       ]
     }
